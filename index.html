@@ -49,6 +49,10 @@
     #map { position: fixed; inset: 0; z-index: 0; background: #dce8df; }
     .mapboxgl-ctrl-attrib { font-size: .6rem; opacity: .7; }
     .mapboxgl-ctrl-logo { opacity: .75; }
+    .custom-marker { display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto !important; transition: none !important; }
+    .custom-marker.is-hidden { pointer-events: none !important; }
+    .marker-bubble { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%; color: #fff; box-shadow: 0 6px 16px rgba(31,47,39,.25); font-family: Arial, sans-serif; font-weight: 700; pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+    .custom-marker.is-hidden .marker-bubble { opacity: 0; transform: scale(.55); }
 
     .app-shell { position: relative; z-index: 2; min-height: 100vh; pointer-events: none; }
     .top-controls, .bottom-sheet, .bottom-nav, .toast { pointer-events: auto; }
@@ -176,16 +180,22 @@
       animation: card-in .28s ease both;
     }
     .event-card-minimized { display: flex; align-items: center; gap: .75rem; min-height: 3.7rem; max-height: 3.7rem; padding: .45rem .65rem; border-radius: 1rem; }
-    .theme-illustration { position: absolute; z-index: 2; top: .55rem; left: .55rem; display: grid; width: 3rem; height: 3rem; place-items: center; padding: .2rem; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 4px 14px rgba(31,47,39,.2); pointer-events: none; }
+    .theme-illustration { position: absolute; z-index: 2; top: .55rem; left: .55rem; display: grid; width: 2.1rem; height: 2.1rem; place-items: center; padding: .14rem; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 4px 14px rgba(31,47,39,.2); pointer-events: none; }
     .theme-illustration svg { display: block; width: 100%; height: 100%; }
-    .mini-theme-illustration { display: grid; flex: 0 0 1.7rem; width: 1.7rem; height: 1.7rem; place-items: center; padding: .12rem; border-radius: 50%; background: color-mix(in srgb, var(--theme-accent) 15%, white); }
+    .mini-theme-illustration { display: grid; flex: 0 0 1.4rem; width: 1.4rem; height: 1.4rem; place-items: center; padding: .12rem; border-radius: 50%; background: color-mix(in srgb, var(--theme-accent) 15%, white); }
     .mini-theme-illustration svg { display: block; width: 100%; height: 100%; }
     .mini-card-content { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; gap: .7rem; }
     .mini-card-category { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .35rem; color: var(--category-color, var(--green)); font-size: .68rem; font-weight: 700; text-transform: uppercase; }
     .mini-card-category::before { content: ''; width: .48rem; height: .48rem; border-radius: 50%; background: var(--category-color, var(--green)); }
     .mini-card-title { min-width: 0; margin: 0; overflow: hidden; font: 700 .92rem/1.2 'Space Grotesk', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
     .card-restore { display: grid; flex: 0 0 auto; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--green); background: #fff; cursor: pointer; font-size: 1.1rem; }
-    .cover { display: block; width: 100%; max-width: 100%; height: 100%; min-height: 11rem; object-fit: cover; background: #d8e6d9; }
+    .cover-link { display: block; min-width: 0; height: 100%; min-height: 11rem; overflow: hidden; cursor: pointer; }
+    .cover { display: block; width: 100%; max-width: 100%; height: 100%; min-height: 11rem; object-fit: cover; background: #d8e6d9; transition: transform .2s ease, opacity .2s ease; }
+    .cover-link:hover .cover { transform: scale(1.025); opacity: .94; }
+    .cover-link:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+    .list-thumb-link { display: block; width: 100%; min-width: 0; aspect-ratio: 1; overflow: hidden; border-radius: .65rem; cursor: pointer; }
+    .list-thumb-link .list-thumb { display: block; width: 100%; height: 100%; transition: transform .18s ease; }
+    .list-thumb-link:hover .list-thumb { transform: scale(1.04); }
     .event-body { min-width: 0; min-height: 0; padding: clamp(.8rem, 2.5vw, 1rem); overflow-x: hidden; overflow-y: auto; overflow-wrap: break-word; word-break: break-word; border-left: 3px solid var(--theme-card-edge, transparent); background-color: color-mix(in srgb, var(--theme-card-bg) 88%, white); background-image: var(--theme-card-corner), var(--theme-card-pattern); }
     .event-topline { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; margin-bottom: .5rem; }
     .badge { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: .32rem; overflow: hidden; padding: .2rem .48rem; border: 1px solid color-mix(in srgb, var(--theme-card-edge, var(--theme-primary)) 30%, white); border-radius: 99rem; color: var(--theme-primary); background: var(--theme-badge-bg, color-mix(in srgb, var(--theme-primary) 8%, white)); font-size: .67rem; font-weight: 700; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
@@ -250,12 +260,13 @@
     .list-close { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; font-size: 1.2rem; }
     .list-close:hover { background: #edf2eb; color: var(--ink); }
     .hit-list-items { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    .hit-list-item { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: .7rem; padding: .8rem; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .16s ease; }
+    .hit-list-item { position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: .7rem; padding: .8rem; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .16s ease; }
     .hit-list-item:hover, .hit-list-item.selected { background: #f0f6ed; }
     .hit-list-item.selected { box-shadow: inset 3px 0 var(--green); }
+    .hit-list-rank { position: absolute; top: .55rem; right: .55rem; z-index: 1; display: inline-flex; min-width: 2.2rem; align-items: center; justify-content: center; padding: .15rem .35rem; border: 1px solid var(--line); border-radius: 99rem; color: var(--muted); background: rgba(255,255,255,.94); font-size: .62rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; pointer-events: none; }
     .list-thumb { width: 4.25rem; height: 4.25rem; border-radius: .65rem; object-fit: cover; background: #e5ede5; }
     .list-item-body { min-width: 0; }
-    .list-item-title { margin: 0; overflow: hidden; font-size: .84rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .list-item-title { margin: 0; padding-right: 2.55rem; overflow: hidden; font-size: .84rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .list-item-place, .list-item-date { margin: .22rem 0 0; overflow: hidden; color: var(--muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
     .list-item-category { display: inline-flex; align-items: center; gap: .25rem; margin-top: .35rem; padding: .2rem .42rem; border-radius: 99rem; color: var(--category-color, var(--green)); background: color-mix(in srgb, var(--category-color, var(--green)) 12%, white); font-size: .62rem; font-weight: 700; }
     .list-item-actions { display: flex; gap: .55rem; margin-top: .38rem; font-size: .67rem; font-weight: 700; }
@@ -382,7 +393,7 @@
       .saved-item .list-thumb { width: 3.5rem; height: 3.5rem; }
       .saved-actions { grid-column: 2; justify-content: flex-start; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .marker-bubble { transition: none !important; } }
   </style>
 </head>
 <body>
@@ -487,7 +498,7 @@
       workshop: { label: 'Workshop', icon: '⚒', color: '#7456c8' },
       other: { label: 'Other', icon: '✧', color: '#66736d' }
     };
-    const categoryKeys = Object.keys(categoryMeta).filter((key) => key !== 'all');
+    const categoryKeys = Object.keys(categoryMeta).filter((key) => key !== 'all' && key !== 'other').concat('other');
     const storageKey = 'hitPointMap.preferences.v1';
     const today = new Date();
     const defaultJoinDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -557,6 +568,7 @@
     };
     const titleOf = (item) => item['llm.place_name'] || item['llm.event_name'] || 'Untitled hit point';
     const summaryOf = (item) => item['llm.summary'] || 'A new point worth discovering.';
+    const instagramUrlOf = (item) => typeof item.url === 'string' ? item.url.trim() : '';
     const topicsOf = (item) => {
       const topics = Array.isArray(item['llm.topics']) ? item['llm.topics'] : [item['llm.topics']];
       return topics.flatMap((topic) => typeof topic === 'string' ? topic.split(/[,，;；|、\r\n]+/) : [])
@@ -585,6 +597,7 @@
       cardBg: '#fff', cardPattern: 'none', illustration: topicArtwork.default
     };
     let activeTheme = defaultTopicTheme;
+    let allTopicsRankMap = new Map();
     function topicMatchesKeyword(topic, keyword) {
       if (/[^\u0000-\u007f]/.test(keyword)) return topic.includes(keyword);
       return new RegExp(`(^|[^a-z0-9])${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(topic);
@@ -726,12 +739,26 @@
       };
       return contrast('#ffffff') >= contrast('#17231f') ? '#ffffff' : '#17231f';
     }
-    function detectTopTopic(items) {
+    function rankTopics(items) {
       const counts = new Map();
-      items.forEach((item) => topicsOf(item).forEach((topic) => counts.set(topic, (counts.get(topic) || 0) + 1)));
-      return Array.from(counts.entries()).sort(([topicA, countA], [topicB, countB]) =>
+      items.forEach((item) => new Set(topicsOf(item)).forEach((topic) => {
+        if (!isOtherTopic(topic)) counts.set(topic, (counts.get(topic) || 0) + 1);
+      }));
+      const rankedTopics = Array.from(counts.entries()).sort(([topicA, countA], [topicB, countB]) =>
         countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
-      )[0]?.[0] || '';
+      );
+      return new Map(rankedTopics.map(([topic], index) => [topic, index + 1]));
+    }
+
+    function isOtherTopic(topic) {
+      return String(topic).trim().toLowerCase() === 'other';
+    }
+
+    function applySelectedItemTheme(item = state.filtered[state.selected]) {
+      const topic = state.selectedTopic !== 'all'
+        ? state.selectedTopic
+        : item ? topicsOf(item)[0] || '' : '';
+      applyTopicTheme(topic);
     }
     function applyTopicTheme(topTopic) {
       const topic = typeof topTopic === 'string' ? topTopic.trim() : '';
@@ -765,7 +792,8 @@
       const badge = el('themeBadge');
       const themeSource = predefinedTheme ? 'PRESET' : 'GENERATED';
       badge.hidden = !hasTopic;
-      el('themeBadgeTopic').textContent = hasTopic ? `#1 ${topic}` : '';
+      const badgeRank = isOtherTopic(topic) ? '' : `#${allTopicsRankMap.get(topic) || 1} `;
+      el('themeBadgeTopic').textContent = hasTopic ? `${badgeRank}${topic}` : '';
       el('themeBadgeSource').textContent = hasTopic ? themeSource : '';
       badge.title = hasTopic
         ? predefinedTheme
@@ -896,6 +924,24 @@
       return condPosted && condStart && condEnd && (!search || haystack.includes(search));
     }
 
+    function getActiveCategoryCounts() {
+      const search = state.search.trim().toLowerCase();
+      const now = Date.now();
+      const recencyCutoff = now - 45 * 24 * 60 * 60 * 1000;
+      const matchingItems = state.data.filter((item) =>
+        state.enabledCategories[categoryOf(item)] &&
+        matchesLocationSetting(item) &&
+        matchesTopic(item) &&
+        matchesSearchAndDates(item, search, now, recencyCutoff)
+      );
+      const counts = matchingItems.reduce((totals, item) => {
+        const category = categoryOf(item);
+        totals[category] = (totals[category] || 0) + 1;
+        return totals;
+      }, {});
+      return { counts, total: matchingItems.length };
+    }
+
     function renderTopicFilter() {
       const search = state.search.trim().toLowerCase();
       const now = Date.now();
@@ -909,10 +955,16 @@
       matchingItems.forEach((item) => new Set(topicsOf(item)).forEach((topic) => {
         topicCounts.set(topic, (topicCounts.get(topic) || 0) + 1);
       }));
-      const topics = Array.from(topicCounts.entries()).sort(([topicA, countA], [topicB, countB]) =>
-        countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
-      );
-      if (state.selectedTopic !== 'all' && !topicCounts.has(state.selectedTopic)) {
+      allTopicsRankMap = rankTopics(matchingItems);
+      const topics = Array.from(topicCounts.entries())
+        .filter(([, count]) => count > 1)
+        .sort(([topicA, countA], [topicB, countB]) =>
+          countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
+        )
+        .slice(0, 10);
+      const otherIndex = topics.findIndex(([topic]) => isOtherTopic(topic));
+      if (otherIndex >= 0) topics.push(topics.splice(otherIndex, 1)[0]);
+      if (state.selectedTopic !== 'all' && !topics.some(([topic]) => topic === state.selectedTopic)) {
         state.selectedTopic = 'all';
         savePreferences();
       }
@@ -923,13 +975,18 @@
     const matchesTopic = (item) => state.selectedTopic === 'all' || topicsOf(item).includes(state.selectedTopic);
 
     function renderFilters() {
-      const search = state.search.trim().toLowerCase();
-      const now = Date.now();
-      const recencyCutoff = now - 45 * 24 * 60 * 60 * 1000;
-      const matchingItems = state.data.filter((item) => state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) && matchesTopic(item) && matchesSearchAndDates(item, search, now, recencyCutoff));
-      const counts = matchingItems.reduce((acc, item) => { acc[categoryOf(item)] = (acc[categoryOf(item)] || 0) + 1; return acc; }, {});
-      const available = Object.entries(categoryMeta).filter(([key]) => key === 'all' || state.enabledCategories[key]);
-      el('filters').innerHTML = available.map(([key, meta]) => `<button class="filter-pill ${state.category === key ? 'active' : ''}" data-category="${key}" type="button" style="--category-color:${meta.color}"><span>${meta.icon}</span>${meta.label}<span class="pill-count">${key === 'all' ? matchingItems.length : counts[key] || 0}</span></button>`).join('');
+      const { counts, total } = getActiveCategoryCounts();
+      const available = categoryKeys
+        .map((key, index) => ({ key, index, count: counts[key] || 0 }))
+        .filter((category) => state.enabledCategories[category.key] && category.count > 0)
+        .sort((categoryA, categoryB) => categoryB.count - categoryA.count || categoryA.index - categoryB.index);
+      el('filters').innerHTML = [
+        `<button class="filter-pill ${state.category === 'all' ? 'active' : ''}" data-category="all" type="button" style="--category-color:${categoryMeta.all.color}"><span>${categoryMeta.all.icon}</span>${categoryMeta.all.label}<span class="pill-count">${total}</span></button>`,
+        ...available.map(({ key, count }) => {
+          const meta = categoryMeta[key];
+          return `<button class="filter-pill ${state.category === key ? 'active' : ''}" data-category="${key}" type="button" style="--category-color:${meta.color}"><span>${meta.icon}</span>${meta.label}<span class="pill-count">${count}</span></button>`;
+        })
+      ].join('');
       el('filters').querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', () => { state.category = button.dataset.category; state.selected = 0; applyFilters(); }));
       updateFilterScrollButtons();
     }
@@ -955,6 +1012,16 @@
       }));
     }
 
+    let activeSpikeScoreRange = null;
+    function normalizedSpikeScore(scoreValue) {
+      const score = Number(scoreValue);
+      if (!Number.isFinite(score) || score <= 0) return 0;
+      if (!activeSpikeScoreRange || activeSpikeScoreRange.max === activeSpikeScoreRange.min) return .5;
+      return Math.min(1, Math.max(0,
+        (score - activeSpikeScoreRange.min) / (activeSpikeScoreRange.max - activeSpikeScoreRange.min)
+      ));
+    }
+
     function markerIcon(item, active = false) {
       const meta = categoryMeta[categoryOf(item)] || categoryMeta.other;
       const element = document.createElement('button');
@@ -962,24 +1029,96 @@
       element.className = 'custom-marker';
       element.title = titleOf(item);
       element.setAttribute('aria-label', titleOf(item));
-      element.style.cssText = `width:${active ? 42 : 34}px;height:${active ? 42 : 34}px;border:${active ? '4px solid #fff' : '3px solid rgba(255,255,255,.9)'};border-radius:50%;display:grid;place-items:center;padding:0;color:#fff;background:${meta.color};box-shadow:0 6px 16px rgba(31,47,39,.25);font:700 ${active ? 19 : 15}px Arial;cursor:pointer;`;
-      element.textContent = meta.icon;
+      const normalizedScore = normalizedSpikeScore(item.spike_score);
+      const size = Math.round(28 + normalizedScore * 16 + (active ? 6 : 0));
+      const iconFontSize = Math.round(size * .44);
+      element.style.width = `${size}px`;
+      element.style.height = `${size}px`;
+      const bubble = document.createElement('span');
+      bubble.className = 'marker-bubble';
+      bubble.style.cssText = `border:${active ? '4px solid #fff' : '3px solid rgba(255,255,255,.9)'};background:${meta.color};font-size:${iconFontSize}px;`;
+      bubble.textContent = meta.icon;
+      element.appendChild(bubble);
       return element;
+    }
+
+    function markerRankScore(item) {
+      if (item.spike_score === null || item.spike_score === undefined ||
+          (typeof item.spike_score === 'string' && !item.spike_score.trim())) return -Infinity;
+      const score = Number(item.spike_score);
+      return Number.isFinite(score) ? score : -Infinity;
+    }
+
+    function mapMarkerRankLimit(count, zoom) {
+      if (count <= 15) return count;
+      if (zoom <= 11) return 15;
+      if (zoom >= 16) return count;
+      const caps = [15, 25, 40, 70, 120, count].map((cap) => Math.min(cap, count));
+      const segment = Math.floor(zoom) - 11;
+      const progress = zoom - Math.floor(zoom);
+      return Math.min(count, Math.ceil(caps[segment] + (caps[segment + 1] - caps[segment]) * progress));
+    }
+
+    function visibleMarkerIndices() {
+      const rankedItems = state.filtered.map((item, index) => ({ item, index }))
+        .filter(({ item }) => hasKnownLocation(item))
+        .sort((a, b) => {
+          const scoreDifference = markerRankScore(b.item) - markerRankScore(a.item);
+          return Number.isNaN(scoreDifference) || scoreDifference === 0
+            ? a.index - b.index
+            : scoreDifference;
+        });
+      const visibleIndices = new Set(rankedItems
+        .slice(0, mapMarkerRankLimit(rankedItems.length, map.getZoom()))
+        .map(({ index }) => index));
+      const selectedItem = state.filtered[state.selected];
+      if (selectedItem && hasKnownLocation(selectedItem)) visibleIndices.add(state.selected);
+      return visibleIndices;
+    }
+
+    function updateMarkerVisibility() {
+      const visibleIndices = visibleMarkerIndices();
+      state.filtered.forEach((item, index) => {
+        const marker = state.markers.get(item);
+        if (!marker) return;
+        const element = marker.getElement();
+        const visible = visibleIndices.has(index);
+        element.classList.toggle('is-hidden', !visible);
+        element.tabIndex = visible ? 0 : -1;
+        element.setAttribute('aria-hidden', String(!visible));
+      });
     }
 
     function renderMarkers() {
       state.markers.forEach((marker) => marker.remove());
       state.markers.clear();
+      let minScore = Infinity;
+      let maxScore = -Infinity;
+      state.filtered.forEach((item) => {
+        const score = Number(item.spike_score);
+        if (Number.isFinite(score) && score > 0) {
+          minScore = Math.min(minScore, score);
+          maxScore = Math.max(maxScore, score);
+        }
+      });
+      activeSpikeScoreRange = minScore === Infinity ? null : { min: minScore, max: maxScore };
       state.filtered.forEach((item, index) => {
         if (!hasKnownLocation(item)) return;
-        const marker = new mapboxgl.Marker({ element: markerIcon(item, index === state.selected), anchor: 'center' })
+        const active = index === state.selected;
+        const marker = new mapboxgl.Marker({ element: markerIcon(item, active), anchor: 'center' })
           .setLngLat([item.lng, item.lat])
           .setPopup(new mapboxgl.Popup({ offset: 24, closeButton: false }).setText(titleOf(item)))
           .addTo(map);
+        marker.getElement().style.zIndex = active
+          ? '10000'
+          : String(1 + Math.round(normalizedSpikeScore(item.spike_score) * 999));
         marker.getElement().addEventListener('click', () => selectItem(index, true));
         state.markers.set(item, marker);
       });
+      updateMarkerVisibility();
     }
+
+    map.on('zoomend', updateMarkerVisibility);
 
     function renderProfile() {
       const name = state.profile.name.trim() || 'Your name';
@@ -1009,8 +1148,12 @@
         const title = item['llm.event_name'] || item['llm.place_name'] || 'Untitled hit point';
         const place = [item['llm.place_name'], item['llm.district'], item.place_name, item.district].find(hasKnownLocationName) || 'Location unknown';
         const date = formatDateRange(item) || formatDate(item.posted_at) || 'Date unknown';
-        const thumbnail = expired ? '' : `<img class="list-thumb" src="${escapeHtml(item.cover_url || 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=160&q=80')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=160&q=80'">`;
-        return `<article class="saved-item${expired ? ' expired' : ''}">${thumbnail}<div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">${escapeHtml(place)}</p><span class="list-item-category" style="--category-color:${meta.color}">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(date)}</p>${expired ? '<span class="saved-expired-label">Expired · 過期</span>' : ''}</div><div class="saved-actions">${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">IG Post ↗</a>` : ''}${!expired && hasKnownLocation(item) ? `<a href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}<button type="button" data-open-saved="${escapeHtml(bookmarkKey(item))}">Open</button><button type="button" class="remove-saved" data-remove-saved="${escapeHtml(bookmarkKey(item))}">Remove</button></div></article>`;
+        const instagramUrl = instagramUrlOf(item);
+        const thumbnailImage = `<img class="list-thumb" src="${escapeHtml(item.cover_url || 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=160&q=80')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=160&q=80'">`;
+        const thumbnail = expired ? '' : instagramUrl
+          ? `<a class="list-thumb-link" href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener" aria-label="Open Instagram post for ${escapeHtml(title)}">${thumbnailImage}</a>`
+          : thumbnailImage;
+        return `<article class="saved-item${expired ? ' expired' : ''}">${thumbnail}<div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">${escapeHtml(place)}</p><span class="list-item-category" style="--category-color:${meta.color}">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(date)}</p>${expired ? '<span class="saved-expired-label">Expired · 過期</span>' : ''}</div><div class="saved-actions">${instagramUrl ? `<a href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener">IG Post ↗</a>` : ''}${!expired && hasKnownLocation(item) ? `<a href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}<button type="button" data-open-saved="${escapeHtml(bookmarkKey(item))}">Open</button><button type="button" class="remove-saved" data-remove-saved="${escapeHtml(bookmarkKey(item))}">Remove</button></div></article>`;
       };
       const currentItems = savedItems.filter((item) => savedGroupOf(item) === 'current');
       const noEndDateItems = savedItems.filter((item) => savedGroupOf(item) === 'no-end-date');
@@ -1074,9 +1217,14 @@
         const place = [item['llm.place_name'], item.place_name].find(hasKnownLocationName) || '未知';
         const dateTime = [formatDateRange(item) || formatDate(item.posted_at), item['llm.opening_hours']].filter(Boolean).join(' · ') || '日期未知';
         const image = item.cover_url || fallbackImage;
-        const instagram = item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">IG Post ↗</a>` : '';
+        const instagramUrl = instagramUrlOf(item);
+        const thumbnailImage = `<img class="list-thumb" src="${escapeHtml(image)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImage}'">`;
+        const thumbnail = instagramUrl
+          ? `<a class="list-thumb-link" href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener" aria-label="Open Instagram post for ${escapeHtml(title)}">${thumbnailImage}</a>`
+          : thumbnailImage;
+        const instagram = instagramUrl ? `<a href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener">IG Post ↗</a>` : '';
         const navigate = hasKnownLocation(item) ? `<a href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : '<span class="disabled-action">地圖位置未知</span>';
-        return `<article class="hit-list-item ${index === state.selected ? 'selected' : ''}" data-list-index="${index}" tabindex="0" role="button" aria-pressed="${index === state.selected}" style="--category-color:${meta.color}"><img class="list-thumb" src="${escapeHtml(image)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">地點：${escapeHtml(place)}</p><span class="list-item-category">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(dateTime)}</p><div class="list-item-actions">${instagram}${navigate}</div></div></article>`;
+        return `<article class="hit-list-item ${index === state.selected ? 'selected' : ''}" data-list-index="${index}" tabindex="0" role="button" aria-pressed="${index === state.selected}" style="--category-color:${meta.color}"><span class="hit-list-rank" aria-label="Rank ${index + 1}">#${index + 1}</span>${thumbnail}<div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">地點：${escapeHtml(place)}</p><span class="list-item-category">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(dateTime)}</p><div class="list-item-actions">${instagram}${navigate}</div></div></article>`;
       }).join('') || '<div class="empty-state">No hit points match that search.</div>';
       el('hitListItems').querySelectorAll('[data-list-index]').forEach((row) => {
         const select = () => selectItem(Number(row.dataset.listIndex), true, true);
@@ -1108,6 +1256,7 @@
       handle.setAttribute('aria-label', `${isExpanded ? 'Minimize' : 'Expand'} hit point details`);
       handle.title = `Tap or drag to ${isExpanded ? 'minimize' : 'expand'} details`;
       const item = state.filtered[state.selected];
+      applySelectedItemTheme(item);
       if (!item) { el('eventCard').innerHTML = '<div class="empty-state">No hit points match that search.</div>'; return; }
       const eventName = item['llm.event_name'] || '';
       const placeName = item['llm.place_name'] || '';
@@ -1135,7 +1284,15 @@
       const isBookmarked = state.bookmarks.has(bookmarkKey(item));
       const fallbackImage = 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=700&q=80';
       const imageUrl = item.cover_url || fallbackImage;
-      el('eventCard').innerHTML = `<article class="event-card"><img class="cover" src="${escapeHtml(imageUrl)}" width="700" height="700" loading="lazy" decoding="async" alt="${escapeHtml(title)}" onerror="if (!this.dataset.fallback) { this.dataset.fallback='true'; this.src='${fallbackImage}'; }"><div class="theme-illustration" aria-hidden="true">${activeTheme.illustration}</div><div class="event-body"><div class="event-topline"><span class="badge" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)} · ${escapeHtml(statusOf(item))}</span><div style="display:flex;align-items:center;gap:.45rem"><span class="event-index">${state.selected + 1} / ${state.filtered.length}</span><button class="bookmark-button" type="button" aria-label="${isBookmarked ? 'Remove bookmark' : 'Bookmark event'}" aria-pressed="${isBookmarked}"><svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M6 4.8A2.8 2.8 0 0 1 8.8 2h6.4A2.8 2.8 0 0 1 18 4.8V21l-6-3.5L6 21V4.8Z"></path></svg></button></div></div><h2 class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2>${eventName && placeName ? `<p class="event-subtitle" title="${escapeHtml(placeName)}">${escapeHtml(placeName)}</p>` : ''}<p class="event-summary">${escapeHtml(summaryOf(item))}</p><div class="metadata">${details}</div><div class="card-actions"><div class="stats-row"><span>♡ <strong>${formatNumber(item.likes)}</strong></span>${item.spike_score !== undefined && item.spike_score !== null ? `<span>↗ <strong>Spike Score: ${escapeHtml(Number(item.spike_score).toFixed(1))}</strong></span>` : ''}</div><div class="action-links"><a class="instagram-button" href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener">IG Post ↗</a>${hasKnownLocation(item) ? `<a class="navigate-button" href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}</div></div></div></article>`;
+      const instagramUrl = instagramUrlOf(item);
+      const coverImage = `<img class="cover" src="${escapeHtml(imageUrl)}" width="700" height="700" loading="lazy" decoding="async" alt="${escapeHtml(title)}" onerror="if (!this.dataset.fallback) { this.dataset.fallback='true'; this.src='${fallbackImage}'; }">`;
+      const cover = instagramUrl
+        ? `<a class="cover-link" href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener" aria-label="Open Instagram post for ${escapeHtml(title)}" title="View Instagram post">${coverImage}</a>`
+        : coverImage;
+      const instagramButton = instagramUrl
+        ? `<a class="instagram-button" href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener">IG Post ↗</a>`
+        : '';
+      el('eventCard').innerHTML = `<article class="event-card">${cover}<div class="theme-illustration" aria-hidden="true">${activeTheme.illustration}</div><div class="event-body"><div class="event-topline"><span class="badge" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)} · ${escapeHtml(statusOf(item))}</span><div style="display:flex;align-items:center;gap:.45rem"><span class="event-index">${state.selected + 1} / ${state.filtered.length}</span><button class="bookmark-button" type="button" aria-label="${isBookmarked ? 'Remove bookmark' : 'Bookmark event'}" aria-pressed="${isBookmarked}"><svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M6 4.8A2.8 2.8 0 0 1 8.8 2h6.4A2.8 2.8 0 0 1 18 4.8V21l-6-3.5L6 21V4.8Z"></path></svg></button></div></div><h2 class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2>${eventName && placeName ? `<p class="event-subtitle" title="${escapeHtml(placeName)}">${escapeHtml(placeName)}</p>` : ''}<p class="event-summary">${escapeHtml(summaryOf(item))}</p><div class="metadata">${details}</div><div class="card-actions"><div class="stats-row"><span>♡ <strong>${formatNumber(item.likes)}</strong></span>${item.spike_score !== undefined && item.spike_score !== null ? `<span>↗ <strong>Spike Score: ${escapeHtml(Number(item.spike_score).toFixed(1))}</strong></span>` : ''}</div><div class="action-links">${instagramButton}${hasKnownLocation(item) ? `<a class="navigate-button" href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}</div></div></div></article>`;
       el('eventCard').querySelector('.bookmark-button').addEventListener('click', () => {
         const key = bookmarkKey(item);
         if (state.bookmarks.has(key)) {
@@ -1164,6 +1321,13 @@
 
     function applyFilters() {
       renderTopicFilter();
+      const { counts: categoryCounts } = getActiveCategoryCounts();
+      if (state.category !== 'all' &&
+          (!state.enabledCategories[state.category] || !categoryCounts[state.category])) {
+        state.category = 'all';
+        state.selected = 0;
+        renderTopicFilter();
+      }
       const search = state.search.trim().toLowerCase();
       const now = Date.now();
       const recencyCutoff = now - 45 * 24 * 60 * 60 * 1000;
@@ -1171,9 +1335,8 @@
         const matchesCategory = state.category === 'all' || categoryOf(item) === state.category;
         return state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) && matchesTopic(item) && matchesSearchAndDates(item, search, now, recencyCutoff) && matchesCategory;
       });
-      applyTopicTheme(detectTopTopic(state.filtered.length ? state.filtered : state.data));
       if (state.selected >= state.filtered.length) state.selected = 0;
-      renderFilters(); renderMarkers(); renderCard(); renderHitList();
+      renderCard(); renderFilters(); renderMarkers(); renderHitList();
     }
 
     async function loadData() {
