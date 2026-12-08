@@ -51,7 +51,8 @@
     .mapboxgl-ctrl-logo { opacity: .75; }
     .custom-marker { display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto !important; transition: none !important; }
     .custom-marker.is-hidden { pointer-events: none !important; }
-    .marker-bubble { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%; color: #fff; box-shadow: 0 6px 16px rgba(31,47,39,.25); font-family: Arial, sans-serif; font-weight: 700; pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+    .marker-bubble { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%; box-shadow: 0 6px 16px rgba(31,47,39,.25); pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+    .marker-bubble svg { display: block; width: 78%; height: 78%; padding: 1px; border-radius: 50%; background: var(--theme-card-bg); }
     .custom-marker.is-hidden .marker-bubble { opacity: 0; transform: scale(.55); }
 
     .app-shell { position: relative; z-index: 2; min-height: 100vh; pointer-events: none; }
@@ -260,10 +261,18 @@
     .list-close { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; font-size: 1.2rem; }
     .list-close:hover { background: #edf2eb; color: var(--ink); }
     .hit-list-items { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    .hit-list-item { position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: .7rem; padding: .8rem; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .16s ease; }
-    .hit-list-item:hover, .hit-list-item.selected { background: #f0f6ed; }
-    .hit-list-item.selected { box-shadow: inset 3px 0 var(--green); }
-    .hit-list-rank { position: absolute; top: .55rem; right: .55rem; z-index: 1; display: inline-flex; min-width: 2.2rem; align-items: center; justify-content: center; padding: .15rem .35rem; border: 1px solid var(--line); border-radius: 99rem; color: var(--muted); background: rgba(255,255,255,.94); font-size: .62rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; pointer-events: none; }
+    .hit-list-item { --rank-background: #fff; --rank-accent: #d9e1d6; --rank-badge-background: rgba(255,255,255,.96); --rank-badge-border: #dfe5df; --rank-badge-ink: #58655b; position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: .7rem; padding: .8rem; border-bottom: 1px solid var(--line); background: var(--rank-background); cursor: pointer; transition: background .16s ease, box-shadow .16s ease; }
+    .hit-list-item[data-rank-tier="gold"] { --rank-background: #fff7e2; --rank-accent: #d49a14; --rank-badge-background: #ffedbb; --rank-badge-border: #d49a14; --rank-badge-ink: #704900; }
+    .hit-list-item[data-rank-tier="silver"] { --rank-background: #f1f4f7; --rank-accent: #9aa8b7; --rank-badge-background: #e2e8ee; --rank-badge-border: #9aa8b7; --rank-badge-ink: #465563; }
+    .hit-list-item[data-rank-tier="bronze"] { --rank-background: #fff2e9; --rank-accent: #b97548; --rank-badge-background: #f3ddcf; --rank-badge-border: #b97548; --rank-badge-ink: #704326; }
+    .hit-list-item[data-rank-tier="top10"] { --rank-background: #f1f8ee; --rank-accent: #7e9f60; --rank-badge-background: #e4efdc; --rank-badge-border: #b8cba8; --rank-badge-ink: #3c5830; }
+    .hit-list-item[data-rank-tier="top20"] { --rank-background: #f4f8f1; --rank-accent: #91aa7a; --rank-badge-background: #eaf1e4; --rank-badge-border: #c6d4ba; --rank-badge-ink: #4a6040; }
+    .hit-list-item[data-rank-tier="top50"] { --rank-background: #f8faf5; --rank-accent: #a8bb96; --rank-badge-background: #f0f4eb; --rank-badge-border: #d1dcc7; --rank-badge-ink: #56664c; }
+    .hit-list-item[data-rank-tier="top100"] { --rank-background: #fbfcfa; --rank-accent: #bac8ad; --rank-badge-background: #f5f7f2; --rank-badge-border: #dce3d6; --rank-badge-ink: #626d5b; }
+    .hit-list-item[data-rank-tier="gold"]:not(.selected), .hit-list-item[data-rank-tier="silver"]:not(.selected), .hit-list-item[data-rank-tier="bronze"]:not(.selected) { box-shadow: inset 3px 0 var(--rank-accent); }
+    .hit-list-item:hover:not(.selected) { background: color-mix(in srgb, var(--rank-background) 86%, var(--rank-accent)); }
+    .hit-list-item.selected { background: #f0f6ed; box-shadow: inset 3px 0 var(--green); }
+    .hit-list-rank { position: absolute; top: .55rem; right: .55rem; z-index: 1; display: inline-flex; min-width: 2.2rem; align-items: center; justify-content: center; padding: .15rem .35rem; border: 1px solid var(--rank-badge-border); border-radius: 99rem; color: var(--rank-badge-ink); background: var(--rank-badge-background); font-size: .62rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; pointer-events: none; }
     .list-thumb { width: 4.25rem; height: 4.25rem; border-radius: .65rem; object-fit: cover; background: #e5ede5; }
     .list-item-body { min-width: 0; }
     .list-item-title { margin: 0; padding-right: 2.55rem; overflow: hidden; font-size: .84rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -611,6 +620,16 @@
       }
       return hash >>> 0;
     }
+    function resolveTopicTheme(topic) {
+      const normalizedTopic = typeof topic === 'string' ? topic.trim().toLowerCase() : '';
+      const predefinedTheme = topicThemes.find((candidate) =>
+        candidate.keywords.some((keyword) => topicMatchesKeyword(normalizedTopic, keyword))
+      );
+      const theme = predefinedTheme || (normalizedTopic
+        ? buildProceduralTheme(normalizedTopic, topicHash(normalizedTopic))
+        : defaultTopicTheme);
+      return { theme, predefinedTheme };
+    }
     function proceduralThemePattern(seed, primary, secondary, accent) {
       const patternTypes = ['dots', 'stripes', 'grid', 'waves', 'chevrons', 'confetti'];
       const patternType = patternTypes[seed % patternTypes.length];
@@ -764,12 +783,7 @@
     function applyTopicTheme(topTopic) {
       const topic = typeof topTopic === 'string' ? topTopic.trim() : '';
       const hasTopic = Boolean(topic);
-      const normalizedTopic = topic.toLowerCase();
-      const predefinedTheme = topicThemes.find((candidate) =>
-        candidate.keywords.some((keyword) => topicMatchesKeyword(normalizedTopic, keyword))
-      );
-      const hash = hasTopic ? topicHash(normalizedTopic) : 0;
-      const theme = predefinedTheme || (hasTopic ? buildProceduralTheme(normalizedTopic, hash) : defaultTopicTheme);
+      const { theme, predefinedTheme } = resolveTopicTheme(topic);
       const root = document.documentElement;
       root.style.setProperty('--theme-primary', theme.primary);
       root.style.setProperty('--theme-secondary', theme.secondary);
@@ -1023,8 +1037,19 @@
       ));
     }
 
+    function markerTopicOf(item) {
+      const topics = topicsOf(item);
+      const selectedTopic = typeof state.selectedTopic === 'string' ? state.selectedTopic.trim() : '';
+      if (selectedTopic && selectedTopic !== 'all') {
+        const selectedMatch = topics.find((topic) => topic.toLowerCase() === selectedTopic.toLowerCase());
+        if (selectedMatch) return selectedTopic;
+      }
+      return topics[0] || '';
+    }
+
     function markerIcon(item, active = false) {
-      const meta = categoryMeta[categoryOf(item)] || categoryMeta.other;
+      const topic = markerTopicOf(item);
+      const { theme } = resolveTopicTheme(topic);
       const element = document.createElement('button');
       element.type = 'button';
       element.className = 'custom-marker';
@@ -1032,13 +1057,13 @@
       element.setAttribute('aria-label', titleOf(item));
       const normalizedScore = normalizedSpikeScore(item.spike_score);
       const size = Math.round(28 + normalizedScore * 16 + (active ? 6 : 0));
-      const iconFontSize = Math.round(size * .44);
       element.style.width = `${size}px`;
       element.style.height = `${size}px`;
       const bubble = document.createElement('span');
       bubble.className = 'marker-bubble';
-      bubble.style.cssText = `border:${active ? '4px solid #fff' : '3px solid rgba(255,255,255,.9)'};background:${meta.color};font-size:${iconFontSize}px;`;
-      bubble.textContent = meta.icon;
+      bubble.setAttribute('aria-hidden', 'true');
+      bubble.style.cssText = `--theme-primary:${theme.primary};--theme-secondary:${theme.secondary};--theme-accent:${theme.accent};--theme-on-primary:${contrastColor(theme.primary)};--theme-on-secondary:${contrastColor(theme.secondary)};--theme-card-bg:${theme.cardBg};border:${active ? '4px solid #fff' : `3px solid ${theme.accent}`};background:${theme.primary};`;
+      bubble.innerHTML = theme.illustration;
       element.appendChild(bubble);
       return element;
     }
@@ -1213,6 +1238,15 @@
       const fallbackImage = 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=160&q=80';
       el('hitListCount').textContent = `${state.filtered.length} ${state.filtered.length === 1 ? 'point' : 'points'}`;
       el('hitListItems').innerHTML = state.filtered.map((item, index) => {
+        const rank = index + 1;
+        const rankTier = rank === 1 ? 'gold'
+          : rank === 2 ? 'silver'
+            : rank === 3 ? 'bronze'
+              : rank <= 10 ? 'top10'
+                : rank <= 20 ? 'top20'
+                  : rank <= 50 ? 'top50'
+                    : rank <= 100 ? 'top100'
+                      : 'beyond100';
         const category = categoryOf(item);
         const meta = categoryMeta[category] || categoryMeta.other;
         const title = item['llm.event_name'] || item['llm.place_name'] || 'Untitled hit point';
@@ -1226,7 +1260,7 @@
           : thumbnailImage;
         const instagram = instagramUrl ? `<a href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener">IG Post ↗</a>` : '';
         const navigate = hasKnownLocation(item) ? `<a href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : '<span class="disabled-action">地圖位置未知</span>';
-        return `<article class="hit-list-item ${index === state.selected ? 'selected' : ''}" data-list-index="${index}" tabindex="0" role="button" aria-pressed="${index === state.selected}" style="--category-color:${meta.color}"><span class="hit-list-rank" aria-label="Rank ${index + 1}">#${index + 1}</span>${thumbnail}<div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">地點：${escapeHtml(place)}</p><span class="list-item-category">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(dateTime)}</p><div class="list-item-actions">${instagram}${navigate}</div></div></article>`;
+        return `<article class="hit-list-item ${index === state.selected ? 'selected' : ''}" data-rank-tier="${rankTier}" data-list-index="${index}" tabindex="0" role="button" aria-pressed="${index === state.selected}" style="--category-color:${meta.color}"><span class="hit-list-rank" aria-label="Rank ${rank}">#${rank}</span>${thumbnail}<div class="list-item-body"><h3 class="list-item-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h3><p class="list-item-place">地點：${escapeHtml(place)}</p><span class="list-item-category">${meta.icon} ${escapeHtml(meta.label)}</span><p class="list-item-date">${escapeHtml(dateTime)}</p><div class="list-item-actions">${instagram}${navigate}</div></div></article>`;
       }).join('') || '<div class="empty-state">No hit points match that search.</div>';
       el('hitListItems').querySelectorAll('[data-list-index]').forEach((row) => {
         const select = () => selectItem(Number(row.dataset.listIndex), true, true);
