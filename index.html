@@ -21,6 +21,11 @@
       --orange: #f79b57;
       --pink: #e97283;
       --blue: #6a9fe7;
+      --theme-primary: #2e7d5b;
+      --theme-secondary: #d7ec68;
+      --theme-accent: #f79b57;
+      --theme-on-primary: #fff;
+      --theme-on-secondary: #17231f;
       --shadow: 0 18px 50px rgba(31, 47, 39, .16);
     }
 
@@ -60,7 +65,7 @@
       backdrop-filter: blur(18px);
     }
 
-    .search-icon { width: 1.2rem; height: 1.2rem; flex: none; color: var(--green); }
+    .search-icon { width: 1.2rem; height: 1.2rem; flex: none; color: var(--theme-primary); }
     .search-input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: .92rem; }
     .search-input::placeholder { color: #8c9892; }
     .clear-button, .icon-button { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
@@ -110,7 +115,8 @@
     }
     .filter-pill:hover { transform: translateY(-1px); }
     .filter-pill > span:first-child { color: var(--category-color, var(--green)); }
-    .filter-pill.active { color: #153c2b; background: var(--lime); border-color: var(--lime); }
+    .filter-pill.active { color: var(--theme-on-primary); background: var(--theme-primary); border-color: var(--theme-primary); }
+    .filter-pill.active > span:first-child { color: inherit; }
     .pill-count { color: inherit; opacity: .7; }
 
     .brand-mark {
@@ -120,9 +126,11 @@
       display: none;
       align-items: center;
       gap: .55rem;
+      color: var(--theme-primary);
       font: 700 .88rem 'Space Grotesk', sans-serif;
     }
-    .brand-dot { width: .72rem; height: .72rem; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 .28rem rgba(233,114,131,.2); }
+    .brand-icon { display: grid; width: 1.5rem; height: 1.5rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--theme-accent) 18%, white); font-size: .95rem; }
+    .brand-topic { max-width: 10rem; overflow: hidden; padding: .2rem .45rem; border-radius: 99rem; color: var(--theme-primary); background: color-mix(in srgb, var(--theme-primary) 10%, white); font: 600 .65rem 'DM Sans', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 
     .bottom-sheet {
       position: fixed;
@@ -184,8 +192,8 @@
     .instagram-button { color: #b72b5c; border: 1px solid #edbfd0; background: #fff5f8; }
     .instagram-button:hover { color: #fff; border-color: #c13584; background: linear-gradient(135deg, #f58529, #c13584 55%, #833ab4); }
     .spike { color: #d66b4b; font-size: .7rem; font-weight: 700; }
-    .navigate-button { border: 0; color: #fff; background: var(--green); }
-    .navigate-button:hover { background: #225e44; }
+    .navigate-button { border: 0; color: var(--theme-on-primary); background: var(--theme-primary); }
+    .navigate-button:hover { filter: brightness(.9); }
     .empty-state { padding: 1.4rem; text-align: center; color: var(--muted); background: var(--card); border-radius: 1.2rem; box-shadow: var(--shadow); }
 
     .view-panel { position: fixed; z-index: 4; inset: 1rem 1rem 1rem 7rem; display: none; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.85); border-radius: 1.2rem; background: rgba(255,255,255,.96); box-shadow: var(--shadow); backdrop-filter: blur(18px); pointer-events: auto; }
@@ -271,8 +279,8 @@
     }
     .nav-item { display: flex; width: 100%; height: 100%; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: .22rem; border: 0; background: transparent; color: #89958e; cursor: pointer; font: 600 .64rem 'DM Sans', sans-serif; }
     .nav-item svg { width: 1.2rem; height: 1.2rem; }
-    .nav-item.active { color: var(--green); }
-    .create-button { position: relative; top: 0; justify-self: center; align-self: center; width: 3rem; height: 3rem; margin: 0; border: .3rem solid var(--paper); border-radius: 50%; color: #173c2c; background: var(--lime); box-shadow: 0 .5rem 1rem rgba(59,89,44,.2); }
+    .nav-item.active { color: var(--theme-primary); }
+    .create-button { position: relative; top: 0; justify-self: center; align-self: center; width: 3rem; height: 3rem; margin: 0; border: .3rem solid var(--paper); border-radius: 50%; color: var(--theme-on-secondary); background: var(--theme-secondary); box-shadow: 0 .5rem 1rem rgba(59,89,44,.2); }
     .create-button svg { width: 1.3rem; height: 1.3rem; }
 
     .toast { position: fixed; z-index: 10; top: 5.8rem; left: 50%; padding: .65rem .85rem; border-radius: .7rem; color: #fff; background: rgba(23,35,31,.9); font-size: .75rem; transform: translate(-50%, -1rem); opacity: 0; pointer-events: none; transition: .2s ease; }
@@ -340,7 +348,7 @@
 <body>
   <div id="map" aria-label="Interactive map of Hong Kong"></div>
   <div class="app-shell">
-    <div class="brand-mark"><span class="brand-dot"></span> HIT POINT MAP</div>
+    <div class="brand-mark"><span id="brandIcon" class="brand-icon" aria-hidden="true">✦</span> HIT POINT MAP <span id="themeBadge" class="brand-topic" hidden></span></div>
     <header class="top-controls">
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
@@ -515,6 +523,77 @@
         .map((topic) => topic.trim())
         .filter(Boolean);
     };
+    const topicThemes = [
+      { keywords: ['christmas', 'xmas', '聖誕'], primary: '#c62828', secondary: '#1e6f43', accent: '#e0a82e', icon: '🎄' },
+      { keywords: ['lunar new year', 'cny', 'chinese new year', '新年', '農曆新年'], primary: '#c81e2b', secondary: '#e6a817', accent: '#e6a817', icon: '🏮' },
+      { keywords: ['halloween', '萬聖節'], primary: '#5e35b1', secondary: '#ef6c00', accent: '#ef6c00', icon: '🎃' },
+      { keywords: ['concert', 'music', 'live', '音樂', '演唱會'], primary: '#6d28d9', secondary: '#3b82f6', accent: '#3b82f6', icon: '🎵' },
+      { keywords: ['food', 'cafe', 'eat', '美食', '咖啡'], primary: '#d97706', secondary: '#b45309', accent: '#b45309', icon: '🍽️' },
+      { keywords: ['art', 'exhibition', 'gallery', '展覽', '藝術'], primary: '#0f766e', secondary: '#e11d48', accent: '#e11d48', icon: '🎨' }
+    ];
+    function topicMatchesKeyword(topic, keyword) {
+      if (/[^\u0000-\u007f]/.test(keyword)) return topic.includes(keyword);
+      return new RegExp(`(^|[^a-z0-9])${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(topic);
+    }
+    function topicHash(topic) {
+      let hash = 2166136261;
+      for (let index = 0; index < topic.length; index += 1) {
+        hash ^= topic.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+    function hslToHex(hue, saturation, lightness) {
+      const s = saturation / 100;
+      const l = lightness / 100;
+      const chroma = (1 - Math.abs(2 * l - 1)) * s;
+      const segment = hue / 60;
+      const x = chroma * (1 - Math.abs(segment % 2 - 1));
+      const [red, green, blue] = segment < 1 ? [chroma, x, 0]
+        : segment < 2 ? [x, chroma, 0]
+          : segment < 3 ? [0, chroma, x]
+            : segment < 4 ? [0, x, chroma]
+              : segment < 5 ? [x, 0, chroma] : [chroma, 0, x];
+      const match = l - chroma / 2;
+      return `#${[red, green, blue].map((channel) => Math.round((channel + match) * 255).toString(16).padStart(2, '0')).join('')}`;
+    }
+    function contrastColor(hex) {
+      const channels = hex.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255)
+        .map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+      const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+      const contrast = (foreground) => {
+        const foregroundChannels = foreground.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255)
+          .map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+        const foregroundLuminance = .2126 * foregroundChannels[0] + .7152 * foregroundChannels[1] + .0722 * foregroundChannels[2];
+        return (Math.max(luminance, foregroundLuminance) + .05) / (Math.min(luminance, foregroundLuminance) + .05);
+      };
+      return contrast('#ffffff') >= contrast('#17231f') ? '#ffffff' : '#17231f';
+    }
+    function applyTopicTheme(items) {
+      const counts = new Map();
+      items.forEach((item) => topicsOf(item).forEach((topic) => counts.set(topic, (counts.get(topic) || 0) + 1)));
+      const topTopic = Array.from(counts.entries()).sort(([topicA, countA], [topicB, countB]) =>
+        countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
+      )[0]?.[0] || '';
+      const normalizedTopic = topTopic.toLowerCase();
+      const theme = topicThemes.find((candidate) =>
+        candidate.keywords.some((keyword) => topicMatchesKeyword(normalizedTopic, keyword))
+      );
+      const primary = theme ? theme.primary : topTopic ? hslToHex(topicHash(normalizedTopic) % 360, 68, 34) : '#2e7d5b';
+      const secondary = theme ? theme.secondary : topTopic ? hslToHex((topicHash(normalizedTopic) + 137) % 360, 58, 46) : '#d7ec68';
+      const accent = theme ? theme.accent : topTopic ? hslToHex((topicHash(normalizedTopic) + 251) % 360, 72, 48) : '#f79b57';
+      const root = document.documentElement;
+      root.style.setProperty('--theme-primary', primary);
+      root.style.setProperty('--theme-secondary', secondary);
+      root.style.setProperty('--theme-accent', accent);
+      root.style.setProperty('--theme-on-primary', contrastColor(primary));
+      root.style.setProperty('--theme-on-secondary', contrastColor(secondary));
+      el('brandIcon').textContent = theme ? theme.icon : topTopic ? '🔥' : '✦';
+      const badge = el('themeBadge');
+      badge.hidden = !topTopic;
+      badge.textContent = topTopic ? `#1 ${topTopic}` : '';
+      badge.title = topTopic ? `Trending topic: ${topTopic}` : '';
+    }
     const formatNumber = (value) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value) || 0);
     const formatDate = (value) => {
       if (!value) return '';
@@ -913,6 +992,7 @@
         const matchesCategory = state.category === 'all' || categoryOf(item) === state.category;
         return state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) && matchesTopic(item) && matchesSearchAndDates(item, search, now, recencyCutoff) && matchesCategory;
       });
+      applyTopicTheme(state.filtered.length ? state.filtered : state.data);
       if (state.selected >= state.filtered.length) state.selected = 0;
       renderFilters(); renderMarkers(); renderCard(); renderHitList();
     }
