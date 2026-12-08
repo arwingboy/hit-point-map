@@ -544,6 +544,7 @@
       maxZoom: 19,
       attributionControl: true
     });
+    const fullRevealZoom = Math.min(16, map.getMaxZoom());
 
     const el = (id) => document.getElementById(id);
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
@@ -1051,11 +1052,12 @@
 
     function mapMarkerRankLimit(count, zoom) {
       if (count <= 15) return count;
-      if (zoom <= 11) return 15;
-      if (zoom >= 16) return count;
+      if (zoom >= fullRevealZoom) return count;
+      if (zoom <= 11 || fullRevealZoom <= 11) return 15;
       const caps = [15, 25, 40, 70, 120, count].map((cap) => Math.min(cap, count));
-      const segment = Math.floor(zoom) - 11;
-      const progress = zoom - Math.floor(zoom);
+      const scaledZoom = ((zoom - 11) / (fullRevealZoom - 11)) * (caps.length - 1);
+      const segment = Math.min(caps.length - 2, Math.floor(scaledZoom));
+      const progress = scaledZoom - segment;
       return Math.min(count, Math.ceil(caps[segment] + (caps[segment + 1] - caps[segment]) * progress));
     }
 
@@ -1316,7 +1318,10 @@
       renderMarkers();
       renderHitList();
       const item = state.filtered[state.selected];
-      if (pan && hasKnownLocation(item)) map.flyTo({ center: [item.lng, item.lat], zoom: Math.max(map.getZoom(), 14), duration: 550 });
+      if (pan && hasKnownLocation(item)) {
+        const targetZoom = Math.min(map.getMaxZoom(), Math.max(map.getZoom(), fullRevealZoom));
+        map.flyTo({ center: [item.lng, item.lat], zoom: targetZoom, duration: 550 });
+      }
     }
 
     function applyFilters() {
