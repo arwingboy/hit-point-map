@@ -26,6 +26,14 @@
       --theme-accent: #f79b57;
       --theme-on-primary: #fff;
       --theme-on-secondary: #17231f;
+      --theme-card-bg: #fff;
+      --theme-card-pattern: none;
+      --theme-card-corner: none;
+      --theme-card-edge: #2e7d5b;
+      --theme-card-border-style: solid;
+      --theme-badge-bg: rgba(46,125,91,.08);
+      --theme-pill-active-bg: #2e7d5b;
+      --theme-pill-active-ink: #fff;
       --shadow: 0 18px 50px rgba(31, 47, 39, .16);
     }
 
@@ -115,7 +123,7 @@
     }
     .filter-pill:hover { transform: translateY(-1px); }
     .filter-pill > span:first-child { color: var(--category-color, var(--green)); }
-    .filter-pill.active { color: var(--theme-on-primary); background: var(--theme-primary); border-color: var(--theme-primary); }
+    .filter-pill.active { color: var(--theme-pill-active-ink); background: var(--theme-pill-active-bg); border-color: var(--theme-pill-active-bg); }
     .filter-pill.active > span:first-child { color: inherit; }
     .pill-count { color: inherit; opacity: .7; }
 
@@ -129,8 +137,13 @@
       color: var(--theme-primary);
       font: 700 .88rem 'Space Grotesk', sans-serif;
     }
-    .brand-icon { display: grid; width: 1.5rem; height: 1.5rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--theme-accent) 18%, white); font-size: .95rem; }
-    .brand-topic { max-width: 10rem; overflow: hidden; padding: .2rem .45rem; border-radius: 99rem; color: var(--theme-primary); background: color-mix(in srgb, var(--theme-primary) 10%, white); font: 600 .65rem 'DM Sans', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-illustration { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; }
+    .brand-illustration svg { display: block; width: 100%; height: 100%; }
+    .brand-topic { display: inline-flex; align-items: center; max-width: 11rem; min-width: 0; gap: .3rem; overflow: hidden; padding: .2rem .42rem; border: 1px solid color-mix(in srgb, var(--theme-primary) 20%, white); border-radius: 99rem; color: var(--theme-primary); background: color-mix(in srgb, var(--theme-primary) 8%, white); font: 600 .62rem 'DM Sans', sans-serif; white-space: nowrap; }
+    .theme-badge-topic { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .theme-badge-source { flex: 0 0 auto; padding: .12rem .28rem; border-radius: 99rem; color: var(--theme-on-primary); background: var(--theme-primary); font-size: .54rem; letter-spacing: .04em; }
+    #eventCard { background-color: var(--theme-card-bg); background-image: var(--theme-card-corner), var(--theme-card-pattern); border-radius: 1.3rem; }
+    #eventCard > .empty-state { background-color: var(--theme-card-bg); background-image: var(--theme-card-corner), var(--theme-card-pattern); }
 
     .bottom-sheet {
       position: fixed;
@@ -147,30 +160,36 @@
     .sheet-handle span { display: block; width: 2.8rem; height: .25rem; border-radius: 99rem; background: rgba(23,35,31,.55); }
     .bottom-sheet.is-card-dragging { transition: none; }
     .event-card {
+      position: relative;
       display: grid;
       grid-template-columns: 7.1rem minmax(0, 1fr);
       min-height: 11rem;
       max-height: min(32rem, 50vh);
       min-width: 0;
       overflow: hidden;
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,.8);
+      background-color: var(--theme-card-bg);
+      background-image: var(--theme-card-corner), var(--theme-card-pattern);
+      border: 2px var(--theme-card-border-style, solid) var(--theme-card-edge, var(--theme-primary));
       border-radius: 1.3rem;
       box-shadow: var(--shadow);
       backdrop-filter: blur(18px);
       animation: card-in .28s ease both;
     }
     .event-card-minimized { display: flex; align-items: center; gap: .75rem; min-height: 3.7rem; max-height: 3.7rem; padding: .45rem .65rem; border-radius: 1rem; }
+    .theme-illustration { position: absolute; z-index: 2; top: .55rem; left: .55rem; display: grid; width: 3rem; height: 3rem; place-items: center; padding: .2rem; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 4px 14px rgba(31,47,39,.2); pointer-events: none; }
+    .theme-illustration svg { display: block; width: 100%; height: 100%; }
+    .mini-theme-illustration { display: grid; flex: 0 0 1.7rem; width: 1.7rem; height: 1.7rem; place-items: center; padding: .12rem; border-radius: 50%; background: color-mix(in srgb, var(--theme-accent) 15%, white); }
+    .mini-theme-illustration svg { display: block; width: 100%; height: 100%; }
     .mini-card-content { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; gap: .7rem; }
     .mini-card-category { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .35rem; color: var(--category-color, var(--green)); font-size: .68rem; font-weight: 700; text-transform: uppercase; }
     .mini-card-category::before { content: ''; width: .48rem; height: .48rem; border-radius: 50%; background: var(--category-color, var(--green)); }
     .mini-card-title { min-width: 0; margin: 0; overflow: hidden; font: 700 .92rem/1.2 'Space Grotesk', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
     .card-restore { display: grid; flex: 0 0 auto; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--green); background: #fff; cursor: pointer; font-size: 1.1rem; }
     .cover { display: block; width: 100%; max-width: 100%; height: 100%; min-height: 11rem; object-fit: cover; background: #d8e6d9; }
-    .event-body { min-width: 0; min-height: 0; padding: clamp(.8rem, 2.5vw, 1rem); overflow-x: hidden; overflow-y: auto; overflow-wrap: break-word; word-break: break-word; }
+    .event-body { min-width: 0; min-height: 0; padding: clamp(.8rem, 2.5vw, 1rem); overflow-x: hidden; overflow-y: auto; overflow-wrap: break-word; word-break: break-word; border-left: 3px solid var(--theme-card-edge, transparent); background-color: color-mix(in srgb, var(--theme-card-bg) 88%, white); background-image: var(--theme-card-corner), var(--theme-card-pattern); }
     .event-topline { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; margin-bottom: .5rem; }
-    .badge { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: .28rem; overflow: hidden; color: var(--green); font-size: .67rem; font-weight: 700; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-    .badge::before { content: ''; width: .42rem; height: .42rem; border-radius: 50%; background: var(--category-color, var(--orange)); }
+    .badge { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: .32rem; overflow: hidden; padding: .2rem .48rem; border: 1px solid color-mix(in srgb, var(--theme-card-edge, var(--theme-primary)) 30%, white); border-radius: 99rem; color: var(--theme-primary); background: var(--theme-badge-bg, color-mix(in srgb, var(--theme-primary) 8%, white)); font-size: .67rem; font-weight: 700; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+    .badge::before { content: ''; width: .42rem; height: .42rem; flex: 0 0 auto; border-radius: 50%; background: var(--theme-accent); box-shadow: 0 0 0 .12rem color-mix(in srgb, var(--theme-accent) 20%, transparent); }
     .event-index { color: #a0aaa4; font-size: .7rem; font-weight: 600; }
     .bookmark-button { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: rgba(255,255,255,.7); cursor: pointer; }
     .bookmark-button:hover, .bookmark-button[aria-pressed="true"] { color: var(--green); border-color: #b7d4be; background: #eaf5e9; }
@@ -180,12 +199,12 @@
     .event-location { display: flex; align-items: center; gap: .25rem; margin: .5rem 0 0; color: var(--muted); font-size: .72rem; font-weight: 600; }
     .event-summary { display: -webkit-box; min-width: 0; max-width: 100%; margin: .5rem 0 .7rem; overflow: hidden; color: var(--muted); font-size: .76rem; line-height: 1.4; overflow-wrap: break-word; word-break: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
     .metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .38rem; margin-top: .55rem; color: var(--muted); font-size: .68rem; }
-    .metadata > span { display: flex; align-items: flex-start; min-width: 0; max-width: 100%; gap: .28rem; padding: .38rem .45rem; border-radius: .5rem; background: #f3f6f1; }
+    .metadata > span { display: flex; align-items: flex-start; min-width: 0; max-width: 100%; gap: .28rem; padding: .38rem .45rem; border: 1px solid color-mix(in srgb, var(--theme-card-edge, var(--theme-primary)) 10%, white); border-radius: .5rem; background: color-mix(in srgb, var(--theme-secondary) 7%, white); }
     .metadata span > span { display: block; min-width: 0; flex: 1 1 auto; padding: 0; overflow-wrap: break-word; background: transparent; word-break: break-word; white-space: normal; }
     .metadata strong { flex: 0 0 auto; min-width: max-content; color: var(--ink); font-weight: 700; }
     .card-actions { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; min-width: 0; gap: .6rem; margin-top: .8rem; }
     .stats-row { display: flex; flex: 1 1 12rem; align-items: center; flex-wrap: wrap; min-width: 0; gap: .4rem; color: var(--muted); font-size: .68rem; }
-    .stats-row > span { display: inline-flex; align-items: baseline; gap: .2rem; min-width: 0; padding: .25rem .35rem; border-radius: .4rem; background: #f3f6f1; }
+    .stats-row > span { display: inline-flex; align-items: baseline; gap: .2rem; min-width: 0; padding: .25rem .35rem; border: 1px solid color-mix(in srgb, var(--theme-card-edge, var(--theme-primary)) 10%, white); border-radius: .4rem; background: color-mix(in srgb, var(--theme-secondary) 7%, white); }
     .stats-row strong { color: var(--ink); font-weight: 700; white-space: nowrap; }
     .action-links { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
     .instagram-button, .navigate-button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2rem; padding: .5rem .65rem; border-radius: .65rem; font: 700 .7rem 'DM Sans', sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -195,6 +214,27 @@
     .navigate-button { border: 0; color: var(--theme-on-primary); background: var(--theme-primary); }
     .navigate-button:hover { filter: brightness(.9); }
     .empty-state { padding: 1.4rem; text-align: center; color: var(--muted); background: var(--card); border-radius: 1.2rem; box-shadow: var(--shadow); }
+
+    body.topic-theme-christmas { --theme-card-edge: #c62828; --theme-badge-bg: rgba(198,40,40,.08); --theme-card-corner: radial-gradient(circle at 100% 0%, rgba(224,168,46,.24), transparent 54%); --theme-card-border-style: solid; }
+    body.topic-theme-christmas .event-card { border-width: 2px 2px 2px 5px; box-shadow: var(--shadow), inset 0 0 0 1px rgba(224,168,46,.22); }
+    body.topic-theme-christmas .badge { box-shadow: inset 0 -2px rgba(224,168,46,.45); }
+    body.topic-theme-cny { --theme-card-edge: #c81e2b; --theme-badge-bg: rgba(200,30,43,.08); --theme-card-corner: radial-gradient(circle at 100% 0%, rgba(230,168,23,.25), transparent 55%), radial-gradient(circle at 0% 100%, rgba(200,30,43,.08), transparent 48%); --theme-card-border-style: double; }
+    body.topic-theme-cny .event-card { border-width: 3px; box-shadow: var(--shadow), inset 0 0 0 1px rgba(230,168,23,.35); }
+    body.topic-theme-cny .badge { border-radius: .45rem; }
+    body.topic-theme-halloween { --theme-card-edge: #5e35b1; --theme-badge-bg: rgba(94,53,177,.08); --theme-card-corner: radial-gradient(circle at 100% 0%, rgba(239,108,0,.2), transparent 54%), radial-gradient(circle at 0% 100%, rgba(94,53,177,.1), transparent 48%); --theme-card-border-style: dashed; }
+    body.topic-theme-halloween .event-card { border-width: 2px; box-shadow: var(--shadow), inset 0 0 0 1px rgba(239,108,0,.3); }
+    body.topic-theme-halloween .badge { border-radius: .35rem 99rem .35rem 99rem; }
+    body.topic-theme-music { --theme-card-edge: #6d28d9; --theme-badge-bg: rgba(109,40,217,.08); --theme-card-corner: radial-gradient(circle at 100% 0%, rgba(59,130,246,.23), transparent 55%); --theme-card-border-style: solid; }
+    body.topic-theme-music .event-card { border-width: 3px 1px 1px; box-shadow: var(--shadow), inset 0 3px rgba(59,130,246,.42); }
+    body.topic-theme-music .badge { letter-spacing: .12em; }
+    body.topic-theme-food { --theme-card-edge: #b45309; --theme-badge-bg: rgba(217,119,6,.09); --theme-card-corner: radial-gradient(ellipse at 100% 0%, rgba(217,119,6,.2), transparent 58%); --theme-card-border-style: solid; }
+    body.topic-theme-food .event-card { border-width: 1px 1px 4px; box-shadow: var(--shadow), inset 0 -2px rgba(217,119,6,.25); }
+    body.topic-theme-food .badge { border-radius: .55rem; }
+    body.topic-theme-art { --theme-card-edge: #0f766e; --theme-badge-bg: rgba(15,118,110,.08); --theme-card-corner: radial-gradient(circle at 100% 0%, rgba(225,29,72,.19), transparent 53%), radial-gradient(circle at 0% 100%, rgba(15,118,110,.08), transparent 48%); --theme-card-border-style: dotted; }
+    body.topic-theme-art .event-card { border-width: 2px; box-shadow: var(--shadow), inset 0 0 0 1px rgba(225,29,72,.25); }
+    body.topic-theme-art .badge { border-radius: .3rem; }
+    body.topic-theme-custom { --theme-card-edge: var(--theme-primary); --theme-badge-bg: color-mix(in srgb, var(--theme-primary) 8%, white); }
+    body.topic-theme-custom .event-card { box-shadow: var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 30%, transparent); }
 
     .view-panel { position: fixed; z-index: 4; inset: 1rem 1rem 1rem 7rem; display: none; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.85); border-radius: 1.2rem; background: rgba(255,255,255,.96); box-shadow: var(--shadow); backdrop-filter: blur(18px); pointer-events: auto; }
     .view-panel.active { display: flex; }
@@ -348,7 +388,7 @@
 <body>
   <div id="map" aria-label="Interactive map of Hong Kong"></div>
   <div class="app-shell">
-    <div class="brand-mark"><span id="brandIcon" class="brand-icon" aria-hidden="true">✦</span> HIT POINT MAP <span id="themeBadge" class="brand-topic" hidden></span></div>
+    <div class="brand-mark"><span id="brandIllustration" class="brand-illustration" aria-hidden="true"></span> HIT POINT MAP <span id="themeBadge" class="brand-topic" hidden><span id="themeBadgeTopic" class="theme-badge-topic"></span><span id="themeBadgeSource" class="theme-badge-source"></span></span></div>
     <header class="top-controls">
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
@@ -523,14 +563,28 @@
         .map((topic) => topic.trim())
         .filter(Boolean);
     };
+    const topicArtwork = {
+      christmas: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="m40 8 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#e0a82e"/><path d="m40 20-20 27h13L17 61h46L47 47h13z" fill="#1e6f43" stroke="#154c31" stroke-width="2" stroke-linejoin="round"/><circle cx="31" cy="43" r="3" fill="#c62828"/><circle cx="48" cy="43" r="3" fill="#e0a82e"/><circle cx="37" cy="52" r="1.7" fill="#fff"/><circle cx="43" cy="52" r="1.7" fill="#fff"/><path d="M37 57q3 3 6 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M34 61v7m12-7v7" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/></svg>',
+      cny: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M40 8v9m-9-5h18" stroke="#e6a817" stroke-width="3" stroke-linecap="round"/><rect x="22" y="17" width="36" height="46" rx="17" fill="#c81e2b" stroke="#9e1721" stroke-width="2"/><path d="M25 25h30M25 55h30" stroke="#e6a817" stroke-width="3"/><path d="M40 18v44M30 20v40m20-40v40" stroke="#ef9a37" stroke-width="1.5" opacity=".8"/><circle cx="34" cy="39" r="2" fill="#fff5d6"/><circle cx="46" cy="39" r="2" fill="#fff5d6"/><path d="M34 47q6 7 12 0" fill="none" stroke="#fff5d6" stroke-width="2.5" stroke-linecap="round"/><path d="M40 63v7m-5 0h10" stroke="#e6a817" stroke-width="3" stroke-linecap="round"/></svg>',
+      halloween: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M40 20c-5-7 2-11 8-9-2 4-2 7-1 10" fill="#497a37" stroke="#315928" stroke-width="2" stroke-linecap="round"/><path d="M40 20c-13-7-29 3-29 22 0 17 12 27 29 27s29-10 29-27c0-19-16-29-29-22Z" fill="#ef6c00" stroke="#b94c00" stroke-width="2"/><path d="M28 22c-5 8-6 29 0 42m24-42c5 8 6 29 0 42" fill="none" stroke="#ff9a24" stroke-width="3" stroke-linecap="round"/><path d="m27 39 8 5-8 5zm26 0-8 5 8 5zM32 54h16l-8 8z" fill="#38204f"/><circle cx="35" cy="46" r="1" fill="#fff"/><circle cx="45" cy="46" r="1" fill="#fff"/></svg>',
+      music: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M43 18v35a9 9 0 1 1-5-8V27l27-6v26a9 9 0 1 1-5-8V14z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2" stroke-linejoin="round"/><path d="M43 28 60 24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="55" r="5" fill="#3b82f6"/><circle cx="57" cy="48" r="5" fill="#3b82f6"/><path d="m18 27 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm48 24 2 4 4 2-4 1-2 5-2-5-4-1 4-2z" fill="#e6a817"/></svg>',
+      food: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M40 14c-2-5 4-6 2-11m8 13c-2-5 4-6 2-11" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/><path d="M17 38h46l-5 25H22z" fill="#d97706" stroke="#9a4a08" stroke-width="2" stroke-linejoin="round"/><path d="M20 37c0-12 9-21 20-21s20 9 20 21z" fill="#f3c26b" stroke="#b45309" stroke-width="2"/><circle cx="34" cy="37" r="2" fill="#623b21"/><circle cx="46" cy="37" r="2" fill="#623b21"/><path d="M34 43q6 6 12 0" fill="none" stroke="#623b21" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="18" r="4" fill="#e11d48"/><path d="M26 51h28" stroke="#fff4dd" stroke-width="3" stroke-linecap="round"/></svg>',
+      art: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M41 10C23 10 10 23 10 40s12 29 29 29h5c5 0 8-5 5-9-3-4 0-9 5-9h5c8 0 12-6 11-14C68 21 56 10 41 10Z" fill="#0f766e" stroke="#075b55" stroke-width="2"/><circle cx="27" cy="28" r="5" fill="#e11d48"/><circle cx="42" cy="23" r="4" fill="#e6a817"/><circle cx="55" cy="31" r="4" fill="#6d28d9"/><circle cx="29" cy="44" r="4" fill="#3b82f6"/><circle cx="38" cy="53" r="2" fill="#fff"/><circle cx="47" cy="53" r="2" fill="#fff"/><path d="M38 59q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      default: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M40 8c-15 0-27 12-27 27 0 20 27 40 27 40s27-20 27-40C67 20 55 8 40 8Z" fill="var(--theme-primary)" stroke="#1e5b40" stroke-width="2"/><circle cx="40" cy="34" r="15" fill="#fff"/><circle cx="35" cy="33" r="2" fill="#244b3a"/><circle cx="45" cy="33" r="2" fill="#244b3a"/><path d="M34 40q6 7 12 0" fill="none" stroke="#244b3a" stroke-width="2.5" stroke-linecap="round"/><path d="m17 14 2 4 4 2-4 1-2 4-2-4-4-1 4-2zm47 42 2 4 4 1-4 2-2 4-1-4-4-2 4-1z" fill="var(--theme-accent)"/></svg>'
+    };
     const topicThemes = [
-      { keywords: ['christmas', 'xmas', '聖誕'], primary: '#c62828', secondary: '#1e6f43', accent: '#e0a82e', icon: '🎄' },
-      { keywords: ['lunar new year', 'cny', 'chinese new year', '新年', '農曆新年'], primary: '#c81e2b', secondary: '#e6a817', accent: '#e6a817', icon: '🏮' },
-      { keywords: ['halloween', '萬聖節'], primary: '#5e35b1', secondary: '#ef6c00', accent: '#ef6c00', icon: '🎃' },
-      { keywords: ['concert', 'music', 'live', '音樂', '演唱會'], primary: '#6d28d9', secondary: '#3b82f6', accent: '#3b82f6', icon: '🎵' },
-      { keywords: ['food', 'cafe', 'eat', '美食', '咖啡'], primary: '#d97706', secondary: '#b45309', accent: '#b45309', icon: '🍽️' },
-      { keywords: ['art', 'exhibition', 'gallery', '展覽', '藝術'], primary: '#0f766e', secondary: '#e11d48', accent: '#e11d48', icon: '🎨' }
+      { key: 'christmas', keywords: ['christmas', 'xmas', '聖誕'], primary: '#c62828', secondary: '#1e6f43', accent: '#e0a82e', cardBg: '#fff8f4', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(224,168,46,.13) 0 4.5rem, transparent 4.6rem), repeating-linear-gradient(135deg, rgba(198,40,40,.025) 0 1px, transparent 1px 10px)', illustration: topicArtwork.christmas },
+      { key: 'cny', keywords: ['lunar new year', 'cny', 'chinese new year', '新年', '農曆新年'], primary: '#c81e2b', secondary: '#e6a817', accent: '#e6a817', cardBg: '#fff8f1', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(230,168,23,.16) 0 4.5rem, transparent 4.6rem), repeating-linear-gradient(45deg, rgba(200,30,43,.025) 0 1px, transparent 1px 12px)', illustration: topicArtwork.cny },
+      { key: 'halloween', keywords: ['halloween', '萬聖節'], primary: '#5e35b1', secondary: '#ef6c00', accent: '#ef6c00', cardBg: '#faf7ff', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(94,53,177,.12) 0 4.5rem, transparent 4.6rem), radial-gradient(circle at 0% 100%, rgba(239,108,0,.08) 0 3.5rem, transparent 3.6rem)', illustration: topicArtwork.halloween },
+      { key: 'music', keywords: ['concert', 'music', 'live', '音樂', '演唱會'], primary: '#6d28d9', secondary: '#3b82f6', accent: '#3b82f6', cardBg: '#f7f8ff', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(109,40,217,.12) 0 4.5rem, transparent 4.6rem), repeating-linear-gradient(0deg, rgba(59,130,246,.025) 0 1px, transparent 1px 11px)', illustration: topicArtwork.music },
+      { key: 'food', keywords: ['food', 'cafe', 'eat', '美食', '咖啡'], primary: '#d97706', secondary: '#b45309', accent: '#b45309', cardBg: '#fffaf2', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(217,119,6,.14) 0 4.5rem, transparent 4.6rem), repeating-linear-gradient(135deg, rgba(180,83,9,.025) 0 1px, transparent 1px 10px)', illustration: topicArtwork.food },
+      { key: 'art', keywords: ['art', 'exhibition', 'gallery', '展覽', '藝術'], primary: '#0f766e', secondary: '#e11d48', accent: '#e11d48', cardBg: '#f3fbf9', cardPattern: 'radial-gradient(circle at 100% 0%, rgba(15,118,110,.12) 0 4.5rem, transparent 4.6rem), radial-gradient(circle at 0% 100%, rgba(225,29,72,.07) 0 3.5rem, transparent 3.6rem)', illustration: topicArtwork.art }
     ];
+    const defaultTopicTheme = {
+      key: 'default', primary: '#2e7d5b', secondary: '#d7ec68', accent: '#f79b57',
+      cardBg: '#fff', cardPattern: 'none', illustration: topicArtwork.default
+    };
+    let activeTheme = defaultTopicTheme;
     function topicMatchesKeyword(topic, keyword) {
       if (/[^\u0000-\u007f]/.test(keyword)) return topic.includes(keyword);
       return new RegExp(`(^|[^a-z0-9])${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(topic);
@@ -542,6 +596,109 @@
         hash = Math.imul(hash, 16777619);
       }
       return hash >>> 0;
+    }
+    function proceduralThemePattern(seed, primary, secondary, accent) {
+      const patternTypes = ['dots', 'stripes', 'grid', 'waves', 'chevrons', 'confetti'];
+      const patternType = patternTypes[seed % patternTypes.length];
+      const size = 20 + ((seed >>> 5) % 21);
+      const half = size / 2;
+      const angle = (seed >>> 10) % 180;
+      const opacity = (.14 + ((seed >>> 18) % 11) / 100).toFixed(2);
+      let marks = '';
+      if (patternType === 'dots') {
+        marks = `<circle cx="${half}" cy="${half}" r="${1 + (seed >>> 23) % 2}" fill="#${accent}"/><circle cx="0" cy="0" r="1.2" fill="#${secondary}"/><circle cx="${size}" cy="${size}" r="1.2" fill="#${primary}"/>`;
+      } else if (patternType === 'stripes') {
+        marks = `<path d="M-${size} 0L${size} -${size}M-${size} ${half}L${size} ${half - size}M-${size} ${size}L${size} 0" fill="none" stroke="#${primary}" stroke-width="1.5"/><path d="M-${size} ${half / 2}L${size} ${half / 2 - size}" fill="none" stroke="#${accent}" stroke-width=".8"/>`;
+      } else if (patternType === 'grid') {
+        marks = `<path d="M${half} 0V${size}M0 ${half}H${size}" fill="none" stroke="#${secondary}" stroke-width="1.25"/><path d="M0 0H${size}M0 0V${size}" fill="none" stroke="#${primary}" stroke-width=".9"/>`;
+      } else if (patternType === 'waves') {
+        marks = `<path d="M-${size} ${half}Q-${half} 0 0 ${half}T${size} ${half}T${size * 2} ${half}M-${size} ${size}Q-${half} ${half} 0 ${size}T${size} ${size}T${size * 2} ${size}M-${size} ${half / 2}Q-${half} -${half / 2} 0 ${half / 2}T${size} ${half / 2}T${size * 2} ${half / 2}" fill="none" stroke="#${accent}" stroke-width="1.35"/>`;
+      } else if (patternType === 'chevrons') {
+        marks = `<path d="M-${half} 0 0 ${half} ${half} 0M-${half} ${half} 0 ${size} ${half} ${half}M${half} 0 ${size} ${half} ${size + half} 0M${half} ${half} ${size} ${size} ${size + half} ${half}" fill="none" stroke="#${primary}" stroke-width="1.2"/><path d="M0 0 0 ${half}M${size} ${half} ${size} ${size}" stroke="#${accent}" stroke-width=".8"/>`;
+      } else {
+        const confetti = [];
+        for (let index = 0; index < 5; index += 1) {
+          const x = (seed >>> (index * 4)) % size;
+          const y = (seed >>> ((index * 5 + 7) % 24)) % size;
+          const color = index % 2 ? secondary : accent;
+          confetti.push(index % 3 === 0
+            ? `<circle cx="${x}" cy="${y}" r="${1 + index % 2}" fill="#${color}"/>`
+            : `<path d="M${x} ${y}l${2 + index} ${-1 - index}m-1 ${-1}l1 ${2 + index}" stroke="#${color}" stroke-width="1.4" stroke-linecap="round"/>`);
+        }
+        marks = confetti.join('');
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}px" height="${size}px" viewBox="0 0 ${size} ${size}"><g transform="rotate(${angle} ${half} ${half})" opacity="${opacity}">${marks}</g></svg>`;
+      return { type: patternType, angle, size, image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")` };
+    }
+    function proceduralCartoon(seed) {
+      const bodies = [
+        '<circle cx="40" cy="41" r="25"/>',
+        '<rect x="17" y="16" width="46" height="50" rx="17"/>',
+        '<path d="M40 12c6 0 8 9 14 10s15-1 15 7-7 11-7 18 1 17-7 19-11-6-17-6-12 8-19 3 0-13-2-19-10-12-5-19 14-1 19-5 3-8 9-8Z"/>',
+        '<path d="m40 12 8 12 14-2-3 14 10 10-13 6-4 13-12-8-13 7-3-14-12-7 11-9-1-14 14 3z"/>',
+        '<path d="M15 45c-5-13 4-25 16-25 4-11 20-13 27-3 13 0 18 15 10 24-1 12-14 18-24 13-12 8-28 3-29-9Z"/>',
+        '<path d="M40 13c-15 0-25 11-25 25v8c0 12 9 20 25 20s25-8 25-20v-8c0-14-10-25-25-25Z"/>'
+      ];
+      const faces = [
+        '<circle cx="32" cy="38" r="2.4" fill="var(--theme-on-primary)"/><circle cx="48" cy="38" r="2.4" fill="var(--theme-on-primary)"/><path d="M32 49q8 8 16 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="3" stroke-linecap="round"/>',
+        '<path d="M29 38q3-5 7 0m8 0q3-5 7 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="3" stroke-linecap="round"/><ellipse cx="40" cy="49" rx="4" ry="5" fill="var(--theme-on-primary)"/>',
+        '<circle cx="32" cy="38" r="2.4" fill="var(--theme-on-primary)"/><path d="M44 38q4-5 8 0M33 50q7-4 14 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="3" stroke-linecap="round"/>',
+        '<path d="M29 38q3-4 7 0m8 0q3-4 7 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="3" stroke-linecap="round"/><path d="M33 48q7 8 14 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M40 54q-5 4 0 8 5-4 0-8Z" fill="var(--theme-accent)"/>',
+        '<path d="M28 39q4-5 8 0m8 0q4-5 8 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="3" stroke-linecap="round"/><path d="M33 50q7 5 14 0" fill="none" stroke="var(--theme-on-primary)" stroke-width="2.5" stroke-linecap="round"/>'
+      ];
+      const decorations = [
+        '<path d="m13 24 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm54 26 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="var(--theme-accent)"/>',
+        '<circle cx="14" cy="25" r="4" fill="var(--theme-secondary)"/><path d="m66 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--theme-accent)"/>',
+        '<path d="m14 50 5-8 5 8-5 8zm43-31 4-6 4 6-4 6z" fill="var(--theme-accent)"/><circle cx="67" cy="52" r="3" fill="var(--theme-secondary)"/>',
+        '<circle cx="14" cy="19" r="3" fill="var(--theme-accent)"/><circle cx="67" cy="28" r="5" fill="var(--theme-secondary)"/><path d="m13 51 2 4 4 2-4 1-2 4-1-4-4-1 4-2z" fill="var(--theme-accent)"/>',
+        '<path d="m14 21 3 5 5 2-5 3-3 5-2-5-5-3 5-2zm51 30 2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="var(--theme-secondary)"/><circle cx="68" cy="20" r="2" fill="var(--theme-accent)"/>',
+        '<circle cx="13" cy="40" r="3" fill="var(--theme-accent)"/><path d="m67 16 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="var(--theme-secondary)"/><path d="m12 57 4-7 4 7-4 7z" fill="var(--theme-accent)"/>'
+      ];
+      const accessories = [
+        '<path d="M23 31q17-19 34 0v5H23z" fill="var(--theme-secondary)" stroke="var(--theme-on-primary)" stroke-width="2"/><path d="M20 36h40" stroke="var(--theme-accent)" stroke-width="3" stroke-linecap="round"/>',
+        '<circle cx="32" cy="39" r="6" fill="none" stroke="var(--theme-accent)" stroke-width="2.5"/><circle cx="48" cy="39" r="6" fill="none" stroke="var(--theme-accent)" stroke-width="2.5"/><path d="M38 39h4m-18 0h-4m34 0h4" stroke="var(--theme-accent)" stroke-width="2"/>',
+        '<path d="M21 39v-3a19 19 0 0 1 38 0v3" fill="none" stroke="var(--theme-secondary)" stroke-width="4"/><rect x="18" y="37" width="7" height="13" rx="3" fill="var(--theme-accent)"/><rect x="55" y="37" width="7" height="13" rx="3" fill="var(--theme-accent)"/>',
+        '<path d="m31 58 9-4 9 4-9 8z" fill="var(--theme-accent)" stroke="var(--theme-on-primary)" stroke-width="1.5"/><circle cx="40" cy="59" r="2" fill="var(--theme-secondary)"/>',
+        '<path d="M39 17q-7-12 4-13 5 8-4 13Z" fill="var(--theme-secondary)" stroke="var(--theme-on-primary)" stroke-width="1.5"/><path d="M39 16q-7-5-11-3" fill="none" stroke="var(--theme-accent)" stroke-width="2"/>',
+        '<path d="M27 58q13 8 26 0l-3 8H30z" fill="var(--theme-secondary)" stroke="var(--theme-on-primary)" stroke-width="1.5"/><circle cx="40" cy="62" r="2" fill="var(--theme-accent)"/>'
+      ];
+      const index = seed % bodies.length;
+      const faceIndex = (seed >>> 4) % faces.length;
+      const decorationIndex = (seed >>> 9) % decorations.length;
+      const accessoryIndex = (seed >>> 14) % accessories.length;
+      const bodyTilt = (seed >>> 12) % 13 - 6;
+      const faceShiftX = (seed >>> 18) % 7 - 3;
+      const faceShiftY = (seed >>> 23) % 7 - 3;
+      const accentTilt = (seed >>> 27) % 21 - 10;
+      return `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(${accentTilt} 40 40)">${decorations[decorationIndex]}</g><g transform="rotate(${bodyTilt} 40 41)" fill="var(--theme-primary)" stroke="var(--theme-on-primary)" stroke-width="2" stroke-linejoin="round">${bodies[index]}</g><g transform="translate(${faceShiftX} ${faceShiftY})"><circle cx="25" cy="48" r="3" fill="var(--theme-accent)" opacity=".75"/><circle cx="55" cy="48" r="3" fill="var(--theme-accent)" opacity=".75"/>${faces[faceIndex]}</g>${accessories[accessoryIndex]}</svg>`;
+    }
+    function buildProceduralTheme(topic, seed) {
+      const primaryHue = seed % 360;
+      const secondaryHue = (primaryHue + 96 + ((seed >>> 8) % 89)) % 360;
+      const accentHue = (primaryHue + 180 + ((seed >>> 16) % 120)) % 360;
+      const primary = hslToHex(primaryHue, 65 + ((seed >>> 4) % 16), 24 + ((seed >>> 12) % 6));
+      const secondary = hslToHex(secondaryHue, 60 + ((seed >>> 18) % 20), 26 + ((seed >>> 24) % 7));
+      const accent = hslToHex(accentHue, 68 + ((seed >>> 9) % 25), 42 + ((seed >>> 20) % 17));
+      const cardHue = (primaryHue + ((seed >>> 7) % 55)) % 360;
+      const cardBg = `hsl(${cardHue} ${38 + ((seed >>> 14) % 24)}% ${96 + ((seed >>> 21) % 3)}%)`;
+      const pattern = proceduralThemePattern(seed, primary.slice(1), secondary.slice(1), accent.slice(1));
+      const cornerX = 64 + ((seed >>> 16) % 33);
+      const cornerY = (seed >>> 22) % 37;
+      const cornerGradient = `radial-gradient(ellipse at ${cornerX}% ${cornerY}%, color-mix(in srgb, ${accent} 19%, transparent) 0%, transparent ${52 + ((seed >>> 25) % 24)}%), linear-gradient(${pattern.angle}deg, color-mix(in srgb, ${primary} 8%, transparent), transparent 68%)`;
+      return {
+        key: 'custom',
+        topic,
+        primary,
+        secondary,
+        accent,
+        cardBg,
+        cardPattern: pattern.image,
+        cardCorner: cornerGradient,
+        badgeBg: `color-mix(in srgb, ${primary} 8%, white)`,
+        borderStyle: ['solid', 'dashed', 'dotted', 'double'][((seed >>> 20) % 4)],
+        patternType: pattern.type,
+        illustration: proceduralCartoon(seed)
+      };
     }
     function hslToHex(hue, saturation, lightness) {
       const s = saturation / 100;
@@ -569,30 +726,52 @@
       };
       return contrast('#ffffff') >= contrast('#17231f') ? '#ffffff' : '#17231f';
     }
-    function applyTopicTheme(items) {
+    function detectTopTopic(items) {
       const counts = new Map();
       items.forEach((item) => topicsOf(item).forEach((topic) => counts.set(topic, (counts.get(topic) || 0) + 1)));
-      const topTopic = Array.from(counts.entries()).sort(([topicA, countA], [topicB, countB]) =>
+      return Array.from(counts.entries()).sort(([topicA, countA], [topicB, countB]) =>
         countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
       )[0]?.[0] || '';
-      const normalizedTopic = topTopic.toLowerCase();
-      const theme = topicThemes.find((candidate) =>
+    }
+    function applyTopicTheme(topTopic) {
+      const topic = typeof topTopic === 'string' ? topTopic.trim() : '';
+      const hasTopic = Boolean(topic);
+      const normalizedTopic = topic.toLowerCase();
+      const predefinedTheme = topicThemes.find((candidate) =>
         candidate.keywords.some((keyword) => topicMatchesKeyword(normalizedTopic, keyword))
       );
-      const primary = theme ? theme.primary : topTopic ? hslToHex(topicHash(normalizedTopic) % 360, 68, 34) : '#2e7d5b';
-      const secondary = theme ? theme.secondary : topTopic ? hslToHex((topicHash(normalizedTopic) + 137) % 360, 58, 46) : '#d7ec68';
-      const accent = theme ? theme.accent : topTopic ? hslToHex((topicHash(normalizedTopic) + 251) % 360, 72, 48) : '#f79b57';
+      const hash = hasTopic ? topicHash(normalizedTopic) : 0;
+      const theme = predefinedTheme || (hasTopic ? buildProceduralTheme(normalizedTopic, hash) : defaultTopicTheme);
       const root = document.documentElement;
-      root.style.setProperty('--theme-primary', primary);
-      root.style.setProperty('--theme-secondary', secondary);
-      root.style.setProperty('--theme-accent', accent);
-      root.style.setProperty('--theme-on-primary', contrastColor(primary));
-      root.style.setProperty('--theme-on-secondary', contrastColor(secondary));
-      el('brandIcon').textContent = theme ? theme.icon : topTopic ? '🔥' : '✦';
+      root.style.setProperty('--theme-primary', theme.primary);
+      root.style.setProperty('--theme-secondary', theme.secondary);
+      root.style.setProperty('--theme-accent', theme.accent);
+      root.style.setProperty('--theme-on-primary', contrastColor(theme.primary));
+      root.style.setProperty('--theme-on-secondary', contrastColor(theme.secondary));
+      root.style.setProperty('--theme-card-bg', theme.cardBg);
+      root.style.setProperty('--theme-card-pattern', theme.cardPattern);
+      root.style.setProperty('--theme-card-corner', theme.cardCorner || 'none');
+      root.style.setProperty('--theme-card-edge', theme.cardEdge || theme.primary);
+      root.style.setProperty('--theme-card-border-style', theme.borderStyle || 'solid');
+      root.style.setProperty('--theme-badge-bg', theme.badgeBg || `color-mix(in srgb, ${theme.primary} 8%, white)`);
+      root.style.setProperty('--theme-pill-active-bg', theme.primary);
+      root.style.setProperty('--theme-pill-active-ink', contrastColor(theme.primary));
+      Array.from(document.body.classList).forEach((className) => {
+        if (className.startsWith('topic-theme-')) document.body.classList.remove(className);
+      });
+      document.body.classList.add(`topic-theme-${theme.key}`);
+      activeTheme = theme;
+      el('brandIllustration').innerHTML = theme.illustration;
       const badge = el('themeBadge');
-      badge.hidden = !topTopic;
-      badge.textContent = topTopic ? `#1 ${topTopic}` : '';
-      badge.title = topTopic ? `Trending topic: ${topTopic}` : '';
+      const themeSource = predefinedTheme ? 'PRESET' : 'GENERATED';
+      badge.hidden = !hasTopic;
+      el('themeBadgeTopic').textContent = hasTopic ? `#1 ${topic}` : '';
+      el('themeBadgeSource').textContent = hasTopic ? themeSource : '';
+      badge.title = hasTopic
+        ? predefinedTheme
+          ? `Predefined theme pack for hottest topic: ${topic}`
+          : `Procedurally generated theme for unseen hottest topic: ${topic}`
+        : '';
     }
     const formatNumber = (value) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value) || 0);
     const formatDate = (value) => {
@@ -936,7 +1115,7 @@
       const category = categoryOf(item);
       const categoryLabel = categoryMeta[category].label;
       if (state.cardMinimized) {
-        el('eventCard').innerHTML = `<article class="event-card event-card-minimized" aria-label="Hit point details minimized"><div class="mini-card-content"><span class="mini-card-category" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)}</span><h2 class="mini-card-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2></div><button id="restoreCardButton" class="card-restore" type="button" aria-label="Expand hit point details">⌃</button></article>`;
+        el('eventCard').innerHTML = `<article class="event-card event-card-minimized" aria-label="Hit point details minimized"><div class="mini-card-content"><span class="mini-theme-illustration" aria-hidden="true">${activeTheme.illustration}</span><span class="mini-card-category" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)}</span><h2 class="mini-card-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2></div><button id="restoreCardButton" class="card-restore" type="button" aria-label="Expand hit point details">⌃</button></article>`;
         el('restoreCardButton').addEventListener('click', () => setCardMinimized(false));
         return;
       }
@@ -956,7 +1135,7 @@
       const isBookmarked = state.bookmarks.has(bookmarkKey(item));
       const fallbackImage = 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=700&q=80';
       const imageUrl = item.cover_url || fallbackImage;
-      el('eventCard').innerHTML = `<article class="event-card"><img class="cover" src="${escapeHtml(imageUrl)}" width="700" height="700" loading="lazy" decoding="async" alt="${escapeHtml(title)}" onerror="if (!this.dataset.fallback) { this.dataset.fallback='true'; this.src='${fallbackImage}'; }"><div class="event-body"><div class="event-topline"><span class="badge" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)} · ${escapeHtml(statusOf(item))}</span><div style="display:flex;align-items:center;gap:.45rem"><span class="event-index">${state.selected + 1} / ${state.filtered.length}</span><button class="bookmark-button" type="button" aria-label="${isBookmarked ? 'Remove bookmark' : 'Bookmark event'}" aria-pressed="${isBookmarked}"><svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M6 4.8A2.8 2.8 0 0 1 8.8 2h6.4A2.8 2.8 0 0 1 18 4.8V21l-6-3.5L6 21V4.8Z"></path></svg></button></div></div><h2 class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2>${eventName && placeName ? `<p class="event-subtitle" title="${escapeHtml(placeName)}">${escapeHtml(placeName)}</p>` : ''}<p class="event-summary">${escapeHtml(summaryOf(item))}</p><div class="metadata">${details}</div><div class="card-actions"><div class="stats-row"><span>♡ <strong>${formatNumber(item.likes)}</strong></span>${item.spike_score !== undefined && item.spike_score !== null ? `<span>↗ <strong>Spike Score: ${escapeHtml(Number(item.spike_score).toFixed(1))}</strong></span>` : ''}</div><div class="action-links"><a class="instagram-button" href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener">IG Post ↗</a>${hasKnownLocation(item) ? `<a class="navigate-button" href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}</div></div></div></article>`;
+      el('eventCard').innerHTML = `<article class="event-card"><img class="cover" src="${escapeHtml(imageUrl)}" width="700" height="700" loading="lazy" decoding="async" alt="${escapeHtml(title)}" onerror="if (!this.dataset.fallback) { this.dataset.fallback='true'; this.src='${fallbackImage}'; }"><div class="theme-illustration" aria-hidden="true">${activeTheme.illustration}</div><div class="event-body"><div class="event-topline"><span class="badge" style="--category-color:${categoryMeta[category].color}">${escapeHtml(categoryLabel)} · ${escapeHtml(statusOf(item))}</span><div style="display:flex;align-items:center;gap:.45rem"><span class="event-index">${state.selected + 1} / ${state.filtered.length}</span><button class="bookmark-button" type="button" aria-label="${isBookmarked ? 'Remove bookmark' : 'Bookmark event'}" aria-pressed="${isBookmarked}"><svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M6 4.8A2.8 2.8 0 0 1 8.8 2h6.4A2.8 2.8 0 0 1 18 4.8V21l-6-3.5L6 21V4.8Z"></path></svg></button></div></div><h2 class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</h2>${eventName && placeName ? `<p class="event-subtitle" title="${escapeHtml(placeName)}">${escapeHtml(placeName)}</p>` : ''}<p class="event-summary">${escapeHtml(summaryOf(item))}</p><div class="metadata">${details}</div><div class="card-actions"><div class="stats-row"><span>♡ <strong>${formatNumber(item.likes)}</strong></span>${item.spike_score !== undefined && item.spike_score !== null ? `<span>↗ <strong>Spike Score: ${escapeHtml(Number(item.spike_score).toFixed(1))}</strong></span>` : ''}</div><div class="action-links"><a class="instagram-button" href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener">IG Post ↗</a>${hasKnownLocation(item) ? `<a class="navigate-button" href="${escapeHtml(item.gmap_url)}" target="_blank" rel="noopener">Navigate ↗</a>` : ''}</div></div></div></article>`;
       el('eventCard').querySelector('.bookmark-button').addEventListener('click', () => {
         const key = bookmarkKey(item);
         if (state.bookmarks.has(key)) {
@@ -992,7 +1171,7 @@
         const matchesCategory = state.category === 'all' || categoryOf(item) === state.category;
         return state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) && matchesTopic(item) && matchesSearchAndDates(item, search, now, recencyCutoff) && matchesCategory;
       });
-      applyTopicTheme(state.filtered.length ? state.filtered : state.data);
+      applyTopicTheme(detectTopTopic(state.filtered.length ? state.filtered : state.data));
       if (state.selected >= state.filtered.length) state.selected = 0;
       renderFilters(); renderMarkers(); renderCard(); renderHitList();
     }
