@@ -114,6 +114,7 @@
     .dataset-toggle-control input:focus-visible + .dataset-switch { outline: 2px solid var(--green); outline-offset: 2px; }
     .filter-pill {
       flex: 0 0 auto;
+      max-width: min(16rem, 80vw);
       display: inline-flex;
       align-items: center;
       gap: .4rem;
@@ -131,6 +132,9 @@
     .filter-pill.active { color: var(--theme-pill-active-ink); background: var(--theme-pill-active-bg); border-color: var(--theme-pill-active-bg); }
     .filter-pill.active > span:first-child { color: inherit; }
     .pill-count { color: inherit; opacity: .7; }
+    .filter-topic-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .filter-topic-icon { display: grid; flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; place-items: center; padding: .04rem; overflow: hidden; border-radius: 50%; background: var(--theme-card-bg, #fff); }
+    .filter-topic-icon svg { display: block; width: 100%; height: 100%; }
 
     .brand-mark {
       position: absolute;
@@ -313,9 +317,9 @@
     .saved-actions { display: flex; flex-wrap: wrap; min-width: 0; justify-content: flex-end; gap: .4rem; }
     .saved-actions button, .saved-actions a { padding: .45rem .55rem; border: 1px solid var(--line); border-radius: .55rem; color: var(--green); background: #fff; text-decoration: none; cursor: pointer; font: 700 .68rem 'DM Sans', sans-serif; white-space: nowrap; }
     .saved-actions .remove-saved { color: #b34552; }
-    .scale-compact { --ui-scale: .88; }
+    .scale-compact { --ui-scale: .78; }
     .scale-default { --ui-scale: 1; }
-    .scale-large { --ui-scale: 1.12; }
+    .scale-large { --ui-scale: 1.25; }
     body[class*="scale-"] .event-body { padding: calc(clamp(.8rem, 2.5vw, 1rem) * var(--ui-scale)); }
     body[class*="scale-"] .event-title { font-size: calc(1.13rem * var(--ui-scale)); }
     body[class*="scale-"] .hit-list-item { padding: calc(.8rem * var(--ui-scale)); }
@@ -386,17 +390,17 @@
       body[data-view="home"] .top-controls, body[data-view="home"] .bottom-sheet { display: block; }
       .app-shell { min-height: 100dvh; }
       .bottom-nav { min-height: calc(4.5rem + env(safe-area-inset-bottom)); }
-      .scale-compact { font-size: 14px; }
-      .scale-large { font-size: 17px; }
-      body.scale-compact .event-card { grid-template-columns: 5.8rem minmax(0, 1fr); min-height: 9.5rem; }
-      body.scale-large .event-card { grid-template-columns: 7.7rem minmax(0, 1fr); }
+      .scale-compact { font-size: 13px; }
+      .scale-large { font-size: 18px; }
+      body.scale-compact .event-card { grid-template-columns: 5.4rem minmax(0, 1fr); min-height: 9.5rem; }
+      body.scale-large .event-card { grid-template-columns: 8.1rem minmax(0, 1fr); }
       body.scale-compact .event-card.event-card-minimized, body.scale-large .event-card.event-card-minimized { min-height: 3.7rem; max-height: 3.7rem; }
       body.scale-compact .hit-list-item { grid-template-columns: 3rem minmax(0, 1fr); gap: .45rem; }
       body.scale-compact .hit-list-item .list-thumb { width: 3rem; height: 3rem; }
-      body.scale-compact .list-item-title { font-size: .76rem; }
-      body.scale-large .hit-list-item { grid-template-columns: 4rem minmax(0, 1fr); gap: .75rem; }
-      body.scale-large .hit-list-item .list-thumb { width: 4rem; height: 4rem; }
-      body.scale-large .list-item-title { font-size: .92rem; }
+      body.scale-compact .list-item-title { font-size: .72rem; }
+      body.scale-large .hit-list-item { grid-template-columns: 4.3rem minmax(0, 1fr); gap: .75rem; }
+      body.scale-large .hit-list-item .list-thumb { width: 4.3rem; height: 4.3rem; }
+      body.scale-large .list-item-title { font-size: 1rem; }
       .filter-scroll { flex-basis: 1.6rem; width: 1.6rem; height: 1.6rem; }
       .saved-item { grid-template-columns: 3.5rem minmax(0, 1fr); }
       .saved-item .list-thumb { width: 3.5rem; height: 3.5rem; }
@@ -416,15 +420,15 @@
         <button id="clearSearch" class="clear-button" type="button" aria-label="Clear search">×</button>
       </div>
       <div class="filter-strip">
-        <button id="filterScrollLeft" class="filter-scroll" type="button" aria-label="Scroll categories left" disabled>&lt;</button>
-        <div id="filters" class="filters" aria-label="Event categories"></div>
-        <button id="filterScrollRight" class="filter-scroll" type="button" aria-label="Scroll categories right" disabled>&gt;</button>
+        <button id="filterScrollLeft" class="filter-scroll" type="button" aria-label="Scroll topics left" disabled>&lt;</button>
+        <div id="filters" class="filters" aria-label="Topics"></div>
+        <button id="filterScrollRight" class="filter-scroll" type="button" aria-label="Scroll topics right" disabled>&gt;</button>
       </div>
     </header>
 
-    <aside id="hitPointList" class="view-panel hit-list-panel" aria-label="Hit Point List">
+    <aside id="hitPointList" class="view-panel hit-list-panel" aria-label="Menu">
       <div class="hit-list-heading">
-        <div><h2>Activity</h2><span id="hitListCount" class="hit-list-count">0 points</span></div>
+        <div><h2>Menu</h2><span id="hitListCount" class="hit-list-count">0 points</span></div>
         <button class="view-back" type="button" data-go-home>‹ Home</button>
       </div>
       <div id="hitListItems" class="hit-list-items"></div>
@@ -443,7 +447,7 @@
         </section>
         <section class="settings-section">
           <h2>Event categories</h2>
-          <p class="settings-help">Disabled categories are excluded from Home, Activity, and saved results.</p>
+          <p class="settings-help">Disabled categories are excluded from Home, Menu, and saved results.</p>
           <div id="categorySettings" class="category-settings"></div>
         </section>
       </div>
@@ -477,7 +481,7 @@
 
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-item active" type="button" data-nav="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9h13v-9M9 19v-5h6v5"></path></svg><span>Home</span></button>
-      <button class="nav-item" type="button" data-nav="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h3l2-7 4 12 2-5h5"></path></svg><span>Activity</span></button>
+      <button class="nav-item" type="button" data-nav="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h3l2-7 4 12 2-5h5"></path></svg><span>Menu</span></button>
       <button class="nav-item create-button" type="button" data-nav="Create" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg></button>
       <button class="nav-item" type="button" data-nav="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"></path><path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1A2 2 0 0 1 3 15.1l.1-.1a2 2 0 0 0-1.4-3.4h-.2a2 2 0 0 1 0-4h.2a2 2 0 0 0 1.4-3.4L3 4.1A2 2 0 0 1 5.8 1.3l.1.1a2 2 0 0 0 3.4-1.4V0h4v.1a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a2 2 0 0 0 1.4 3.4h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.4 3.3Z" transform="scale(.7) translate(5 5)"></path></svg><span>Settings</span></button>
       <button class="nav-item" type="button" data-nav="You"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.3 3-5 7-5s6.3 1.7 7 5"></path></svg><span>You</span></button>
@@ -985,24 +989,25 @@
       }
       el('topicFilter').innerHTML = `<option value="all">All Topics (${matchingItems.length})</option>${topics.map(([topic, count]) => `<option value="${escapeHtml(topic)}">${escapeHtml(topic)} (${count})</option>`).join('')}`;
       el('topicFilter').value = state.selectedTopic;
+      return { total: matchingItems.length, topics };
     }
 
     const matchesTopic = (item) => state.selectedTopic === 'all' || topicsOf(item).includes(state.selectedTopic);
 
-    function renderFilters() {
-      const { counts, total } = getActiveCategoryCounts();
-      const available = categoryKeys
-        .map((key, index) => ({ key, index, count: counts[key] || 0 }))
-        .filter((category) => state.enabledCategories[category.key] && category.count > 0)
-        .sort((categoryA, categoryB) => categoryB.count - categoryA.count || categoryA.index - categoryB.index);
-      el('filters').innerHTML = [
-        `<button class="filter-pill ${state.category === 'all' ? 'active' : ''}" data-category="all" type="button" style="--category-color:${categoryMeta.all.color}"><span>${categoryMeta.all.icon}</span>${categoryMeta.all.label}<span class="pill-count">${total}</span></button>`,
-        ...available.map(({ key, count }) => {
-          const meta = categoryMeta[key];
-          return `<button class="filter-pill ${state.category === key ? 'active' : ''}" data-category="${key}" type="button" style="--category-color:${meta.color}"><span>${meta.icon}</span>${meta.label}<span class="pill-count">${count}</span></button>`;
-        })
-      ].join('');
-      el('filters').querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', () => { state.category = button.dataset.category; state.selected = 0; applyFilters(); }));
+    function renderFilters({ total, topics }) {
+      const renderTopicIcon = (theme) => `<span class="filter-topic-icon" aria-hidden="true" style="--theme-primary:${theme.primary};--theme-secondary:${theme.secondary};--theme-accent:${theme.accent};--theme-on-primary:${contrastColor(theme.primary)};--theme-on-secondary:${contrastColor(theme.secondary)};--theme-card-bg:${theme.cardBg}">${theme.illustration}</span>`;
+      const allTopicPill = `<button class="filter-pill ${state.selectedTopic === 'all' ? 'active' : ''}" data-topic="all" value="all" type="button" aria-pressed="${state.selectedTopic === 'all'}" style="--category-color:${categoryMeta.all.color}">${renderTopicIcon(defaultTopicTheme)}<span class="filter-topic-label">All Topics</span><span class="pill-count">${total}</span></button>`;
+      const topicPills = topics.map(([topic, count]) => {
+        const theme = resolveTopicTheme(topic).theme;
+        return `<button class="filter-pill ${state.selectedTopic === topic ? 'active' : ''}" data-topic="${escapeHtml(topic)}" value="${escapeHtml(topic)}" type="button" aria-pressed="${state.selectedTopic === topic}" style="--category-color:${theme.primary}">${renderTopicIcon(theme)}<span class="filter-topic-label">${escapeHtml(topic)}</span><span class="pill-count">${count}</span></button>`;
+      }).join('');
+      el('filters').innerHTML = allTopicPill + topicPills;
+      el('filters').querySelectorAll('[data-topic]').forEach((button) => button.addEventListener('click', () => {
+        state.selectedTopic = button.dataset.topic;
+        state.selected = 0;
+        savePreferences();
+        applyFilters();
+      }));
       updateFilterScrollButtons();
     }
 
@@ -1359,13 +1364,13 @@
     }
 
     function applyFilters() {
-      renderTopicFilter();
+      let topicOptions = renderTopicFilter();
       const { counts: categoryCounts } = getActiveCategoryCounts();
       if (state.category !== 'all' &&
           (!state.enabledCategories[state.category] || !categoryCounts[state.category])) {
         state.category = 'all';
         state.selected = 0;
-        renderTopicFilter();
+        topicOptions = renderTopicFilter();
       }
       const search = state.search.trim().toLowerCase();
       const now = Date.now();
@@ -1375,7 +1380,7 @@
         return state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) && matchesTopic(item) && matchesSearchAndDates(item, search, now, recencyCutoff) && matchesCategory;
       });
       if (state.selected >= state.filtered.length) state.selected = 0;
-      renderCard(); renderFilters(); renderMarkers(); renderHitList();
+      renderCard(); renderFilters(topicOptions); renderMarkers(); renderHitList();
     }
 
     async function loadData() {
