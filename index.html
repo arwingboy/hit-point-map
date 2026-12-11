@@ -961,15 +961,22 @@
       return { counts, total: matchingItems.length };
     }
 
-    function renderTopicFilter() {
+    let initialHomeSelectionPending = false;
+    let initialHomeSelectionApplied = false;
+
+    function getTopicFilterItems() {
       const search = state.search.trim().toLowerCase();
       const now = Date.now();
       const recencyCutoff = now - 45 * 24 * 60 * 60 * 1000;
-      const matchingItems = state.data.filter((item) => {
+      return state.data.filter((item) => {
         const matchesCategory = state.category === 'all' || categoryOf(item) === state.category;
         return state.enabledCategories[categoryOf(item)] && matchesLocationSetting(item) &&
           matchesSearchAndDates(item, search, now, recencyCutoff) && matchesCategory;
       });
+    }
+
+    function renderTopicFilter() {
+      const matchingItems = getTopicFilterItems();
       const topicCounts = new Map();
       matchingItems.forEach((item) => new Set(topicsOf(item)).forEach((topic) => {
         topicCounts.set(topic, (topicCounts.get(topic) || 0) + 1);
@@ -981,6 +988,12 @@
           countB - countA || topicA.localeCompare(topicB, 'zh-Hant')
         )
         .slice(0, 10);
+      if (initialHomeSelectionPending && state.selectedTopic !== 'all' &&
+          !topics.some(([topic]) => topic === state.selectedTopic) && topicCounts.has(state.selectedTopic)) {
+        const otherIndex = topics.findIndex(([topic]) => isOtherTopic(topic));
+        topics.splice(otherIndex < 0 ? topics.length : otherIndex, 0,
+          [state.selectedTopic, topicCounts.get(state.selectedTopic)]);
+      }
       const otherIndex = topics.findIndex(([topic]) => isOtherTopic(topic));
       if (otherIndex >= 0) topics.push(topics.splice(otherIndex, 1)[0]);
       if (state.selectedTopic !== 'all' && !topics.some(([topic]) => topic === state.selectedTopic)) {
@@ -1016,6 +1029,19 @@
       const canScroll = filters.scrollWidth > filters.clientWidth + 2;
       el('filterScrollLeft').disabled = !canScroll || filters.scrollLeft <= 1;
       el('filterScrollRight').disabled = !canScroll || filters.scrollLeft + filters.clientWidth >= filters.scrollWidth - 1;
+    }
+
+    function scrollActiveTopicIntoView() {
+      const filters = el('filters');
+      const activePill = filters.querySelector('.filter-pill.active');
+      if (!activePill) return;
+      const filtersRect = filters.getBoundingClientRect();
+      const pillRect = activePill.getBoundingClientRect();
+      if (pillRect.left < filtersRect.left) {
+        filters.scrollBy({ left: pillRect.left - filtersRect.left, behavior: 'smooth' });
+      } else if (pillRect.right > filtersRect.right) {
+        filters.scrollBy({ left: pillRect.right - filtersRect.right, behavior: 'smooth' });
+      }
     }
 
     function renderCategorySettings() {
@@ -1399,7 +1425,22 @@
         state.data = fallbackData.map((item, index) => normalize(item, index, coordinateUsage));
         showToast(`${fileName} unavailable; preview data loaded`);
       }
+      if (!initialHomeSelectionApplied) {
+        const rankedTopics = rankTopics(getTopicFilterItems());
+        state.selectedTopic = rankedTopics.keys().next().value || 'all';
+        state.cardMinimized = false;
+        initialHomeSelectionPending = true;
+      }
       applyFilters();
+      if (!initialHomeSelectionApplied) {
+        initialHomeSelectionPending = false;
+        initialHomeSelectionApplied = true;
+        const firstLocatedIndex = state.filtered.findIndex(hasKnownLocation);
+        const selectedIndex = firstLocatedIndex >= 0 ? firstLocatedIndex : 0;
+        if (state.filtered.length) selectItem(selectedIndex, true);
+        scrollActiveTopicIntoView();
+        savePreferences();
+      }
     }
 
     el('searchInput').addEventListener('input', (event) => { state.search = event.target.value; state.selected = 0; applyFilters(); });
